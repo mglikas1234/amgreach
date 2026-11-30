@@ -144,6 +144,7 @@ header{padding-bottom:14px}.brand{font-size:24px}}
 .cath{grid-column:1/-1;margin:14px 0 0;font-size:20px;font-weight:800}
 .desc{font-size:13px;color:var(--mut);line-height:1.35}
 .stars{display:inline-flex;gap:2px}.stars button{background:none;border:0;font-size:30px;line-height:1;color:var(--line);cursor:pointer;padding:2px 3px;min-width:40px;min-height:40px}.stars button.on{color:#e9a400}.stars button:focus-visible{outline:2px solid var(--acc);border-radius:6px}.rtrow{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.rtrow b small{display:block;font-weight:400;color:var(--mut)}.rstar{color:#b07c00;font-weight:600}.rtq{margin:6px 0 0;font-size:13px;color:var(--mut)}
+html[data-app=customer] #restBar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;margin:0 -2px;box-shadow:0 8px 12px -12px #0003}html[data-app=customer] #backHome{font-weight:700;min-height:44px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#d93a24">
@@ -12005,7 +12006,7 @@ function renderSup(){drawMsgs($('schat'),S.sup,'sq',v=>v);$('ssend').disabled=S.
 const STEPS={placed:0,held:0,sent:1,preparing:2,ready:3,road:4,done:5,cancel:0};
 function render(){const li=L(),stl=t('st');
  $('rests').innerHTML=[['all',t('allRest')],...Object.entries(R).map(([k,r])=>[k,r.n[li]+(r.nomenu?' · '+t('soon'):'')])].map(([k,n])=>`<button class="chip ${S.rest===k?'on':''}" data-rest="${k}">${esc(n)}</button>`).join('');
- S.kwOn=!!(S.kws.length&&!S.menuAll&&S.rest!=='all'&&M.some(m=>m.r===S.rest&&kwTest(m)));homeRender();{const li2=L();$('backHome').textContent='← '+(S.areas.length?S.areas.map(aName).join(', '):tt('All shops','Όλα τα καταστήματα'));$('restH').textContent=S.rest!=='all'?R[S.rest].n[li2]+(S.kwOn?' · '+S.kws.map(kwLabel).join(', '):''):'';const kb=$('kwAll');if(kb)kb.remove();if(S.kwOn)$('restBar').insertAdjacentHTML('beforeend',`<button class="chip" id="kwAll" data-kwall="1">${esc(tt('Show full menu','Όλο το μενού'))}</button>`)}
+ S.kwOn=!!(S.kws.length&&!S.menuAll&&S.rest!=='all'&&M.some(m=>m.r===S.rest&&kwTest(m)));homeRender();{const li2=L();$('backHome').textContent='← '+tt('All shops','Όλα τα καταστήματα')+(S.areas.length?' · '+S.areas.map(aName).join(', '):'');$('restH').textContent=S.rest!=='all'?R[S.rest].n[li2]+(S.kwOn?' · '+S.kws.map(kwLabel).join(', '):''):'';const kb=$('kwAll');if(kb)kb.remove();if(S.kwOn)$('restBar').insertAdjacentHTML('beforeend',`<button class="chip" id="kwAll" data-kwall="1">${esc(tt('Show full menu','Όλο το μενού'))}</button>`)}
  {const cs=[...new Map(M.filter(m=>(S.rest==='all'||m.r===S.rest)&&m.c).map(m=>[m.c[1],m.c[li]])).entries()];if(S.cat&&!cs.some(c=>c[0]===S.cat))S.cat='';$('catSel').innerHTML=`<option value="">${esc(t('allCats'))}</option>`+cs.map(([v,l])=>`<option value="${esc(v)}" ${S.cat===v?'selected':''}>${esc(l)}</option>`).join('');$('catSel').parentElement.hidden=!cs.length}
  {const gb=$('gmapBox');if(gb&&!gb.dataset.on){gb.dataset.on=1;gb.innerHTML=mapFrame(encodeURIComponent('Νέα Ερυθραία, Κηφισιά'),300)}
  $('gmapList').innerHTML=`<p class="desc" style="margin:0 0 8px">${esc(t('gNote'))}</p>`+Object.keys(R).map(k=>`<div class="bli"><span class="nm"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${R[k].c};margin-right:8px"></span><b>${esc(R[k].n[li])}</b><br><small class="desc">${esc(R[k].a[li])}</small></span>${mapLinks(k)}</div>`).join('')}
@@ -12139,7 +12140,11 @@ for(const n of [1]){const dl=$('deals'+n),car=dl.parentElement;dl.addEventListen
  car.addEventListener('pointerenter',()=>carHold[n]=true);car.addEventListener('pointerleave',()=>carHold[n]=false);car.addEventListener('focusin',()=>carHold[n]=true);car.addEventListener('focusout',()=>carHold[n]=false);car.addEventListener('touchstart',()=>{carHold[n]=true;clearTimeout(car._t);car._t=setTimeout(()=>carHold[n]=false,8000)},{passive:true});
  dl.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){carGo(n,carIdx(n)+1);e.preventDefault()}if(e.key==='ArrowLeft'){carGo(n,carIdx(n)-1);e.preventDefault()}})}
 setInterval(()=>{if(document.hidden||!document.body.classList.contains('home')||$('homeMain').hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(const n of [1])if(!carHold[n]&&!$('cs'+n).hidden)carGo(n,carIdx(n)+1)},4500);
-$('backHome').addEventListener('click',()=>{S.rest='all';S.cat='';render();$('homeTop').scrollIntoView({behavior:'smooth',block:'start'})});
+function toHome(){S.rest='all';S.cat='';render();$('homeTop').scrollIntoView({behavior:'smooth',block:'start'})}
+$('backHome').addEventListener('click',()=>{if(history.state&&history.state.amgShop)history.back();else toHome()});
+/* Phone back button: leave the shop menu and return to the shop list, instead of leaving the site. */
+addEventListener('popstate',()=>{if(S.rest!=='all')toHome()});
+{let _lr=S.rest;setInterval(()=>{if(S.rest!==_lr){if(_lr==='all'&&S.rest!=='all'&&!(history.state&&history.state.amgShop))history.pushState({amgShop:S.rest},'');_lr=S.rest}},150)}
 $('catSel').addEventListener('change',e=>{S.cat=e.target.value;render()});
 let dHits=[],dIx=-1;
 function dRender(){const li=L(),q=norm($('dq').value.trim()),ul=$('dlist');
@@ -12386,19 +12391,21 @@ addEventListener('hashchange',route);route();applyLang();
 try{window.claude&&window.claude.use('sample').then(s=>{if(s){S.ai=s;applyAI()}}).catch(()=>{})}catch(e){}
 }
 </script>
-<div id="instb" hidden style="position:fixed;left:12px;right:12px;top:12px;z-index:30;background:#1d1512;color:#fff;border-radius:14px;padding:12px 14px;font:14px/1.4 system-ui,sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px #0005">
-<span style="flex:1" id="instT"></span><button id="instGo" style="background:#d93a24;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;min-height:40px;cursor:pointer"></button><button id="instX" aria-label="Close" style="background:none;border:0;color:#fff;font-size:18px;min-width:36px;min-height:36px;cursor:pointer">✕</button></div>
+<div id="instb" hidden><div id="instTip" role="status" hidden></div><button id="instGo" type="button" aria-describedby="instTip"><span aria-hidden="true">⤓</span><span id="instL"></span></button></div>
+<style>#instb{position:fixed;right:16px;bottom:16px;z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:8px;font:14px/1.4 system-ui,sans-serif}#instb[hidden]{display:none}#instGo{display:inline-flex;align-items:center;gap:6px;background:#1d1512;color:#fff;border:0;border-radius:999px;padding:10px 16px;min-height:44px;font:inherit;font-weight:700;box-shadow:0 6px 18px #0004;cursor:pointer}#instGo:focus-visible{outline:3px solid #d93a24;outline-offset:2px}#instTip{max-width:260px;background:#fff;color:#241a17;border:1px solid #eadfd9;border-radius:12px;padding:10px 12px;box-shadow:0 6px 18px #0002}</style>
 <script>
-(function(){const el=document.documentElement.lang==='en'||!/^el/.test(navigator.language),T=el?{t:'Install AMGReach on your device',g:'Install',i:'To install: tap Share, then “Add to Home Screen”.'}:{t:'Εγκατάσταση του AMGReach στη συσκευή σας',g:'Εγκατάσταση',i:'Για εγκατάσταση: πατήστε Κοινοποίηση και μετά «Προσθήκη στην οθόνη Αφετηρίας».'};
-const b=document.getElementById('instb'),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let ev=null;
-document.getElementById('instT').textContent=T.t;document.getElementById('instGo').textContent=T.g;
-document.getElementById('instX').onclick=()=>{b.hidden=true;try{localStorage.setItem('amg-inst','x')}catch(e){}};
-let dis=false;try{dis=localStorage.getItem('amg-inst')==='x'}catch(e){}
+(function(){const en=document.documentElement.lang==='en'||!/^el/.test(navigator.language),T=en?{g:'Install app',i:'On iPhone/iPad: tap Share, then “Add to Home Screen”.',o:'In your browser menu choose “Install app” or “Add to Home screen”.'}:{g:'Εγκατάσταση εφαρμογής',i:'Σε iPhone/iPad: πατήστε Κοινοποίηση και μετά «Προσθήκη στην οθόνη Αφετηρίας».',o:'Από το μενού του browser επιλέξτε «Εγκατάσταση εφαρμογής» ή «Προσθήκη στην αρχική οθόνη».'};
+const b=document.getElementById('instb'),go=document.getElementById('instGo'),tip=document.getElementById('instTip'),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let ev=null;
+document.getElementById('instL').textContent=T.g;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!standalone&&!dis)b.hidden=false});
-document.getElementById('instGo').onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;b.hidden=true}else{document.getElementById('instT').textContent=T.i;document.getElementById('instGo').hidden=true}};
-if(/iphone|ipad/i.test(navigator.userAgent)&&!standalone&&!dis)b.hidden=false;
-addEventListener('appinstalled',()=>{b.hidden=true})})();
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(!standalone&&location.protocol.startsWith('http'))b.hidden=false;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!standalone)b.hidden=false});
+addEventListener('appinstalled',()=>{b.hidden=true});
+go.onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;tip.hidden=true}else{tip.textContent=ios?T.i:T.o;tip.hidden=!tip.hidden}};
+document.addEventListener('click',e=>{if(!b.contains(e.target))tip.hidden=true});
+setInterval(()=>{const cb=document.getElementById('cartbar');const on=cb&&!cb.hidden&&getComputedStyle(cb).display!=='none';const r=on?cb.getBoundingClientRect():null;const nb=on&&r.left<innerWidth-60?Math.round(innerHeight-r.top+10):16;if(b.style.bottom!==nb+'px')b.style.bottom=nb+'px'},300);
+})();
 </script>
 </body>
 </html>
