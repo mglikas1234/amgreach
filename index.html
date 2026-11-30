@@ -12326,7 +12326,7 @@ async function gsiCb(resp){try{const g=jwtBody(resp.credential);
   else{u.gsub=g.sub;u.ev=true;u.prov=u.prov||'Google';AUTH.save(u)}
   AUTH.login('customer',u);acctChip();if(!u.pv||!u.terms){AU.newG=!u.terms;return auPhone()}auDone(u)}catch(e){AU.err=tt('Google sign-in failed. Please try again.','Η σύνδεση με Google απέτυχε. Δοκιμάστε ξανά.');auRender()}}
 window.amgGsiCb=gsiCb;
-function gsiMount(){const el=$('gsiBtn');if(!el)return;if(!gsiOn()){el.innerHTML=`<button class="btn gbtn" data-soc="google">${gBadge()}${esc(tt('Sign up / log in with Gmail','Εγγραφή / σύνδεση με Gmail'))}</button>`;return}
+function gsiMount(){const el=$('gsiBtn');if(!el)return;if(/AMGReachApp/.test(navigator.userAgent)){el.innerHTML=`<p class="desc" style="margin:0">${esc(tt('Gmail sign-up works in the browser: open mglikas1234.github.io/amgreach in Chrome. Here, register with your email and mobile.','Η εγγραφή με Gmail γίνεται από τον browser: ανοίξτε το mglikas1234.github.io/amgreach στο Chrome. Εδώ, κάντε εγγραφή με email και κινητό.'))}</p>`;return}if(!gsiOn()){el.innerHTML=`<button class="btn gbtn" data-soc="google">${gBadge()}${esc(tt('Sign up / log in with Gmail','Εγγραφή / σύνδεση με Gmail'))}</button>`;return}
  gsiLib().then(()=>{google.accounts.id.initialize({client_id:GCID,callback:gsiCb,ux_mode:'popup',auto_select:false});el.innerHTML='';google.accounts.id.renderButton(el,{theme:'outline',size:'large',text:'continue_with',shape:'pill',locale:L()?'el':'en',width:Math.min(380,el.clientWidth||320)})}).catch(()=>{el.innerHTML=`<button class="btn gbtn" data-soc="google">${gBadge()}${esc(tt('Sign up / log in with Gmail','Εγγραφή / σύνδεση με Gmail'))}</button>`})}
 const gBadge=()=>`<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" style="margin-right:10px;flex:none"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.8c-.5-1.5-.8-3.1-.8-4.8s.3-3.3.8-4.8l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.7l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>`;
 function auRender(){const v=AU.v,u=me();let h='';const F=(n,l,ty='text',ex='')=>`<label class="fld">${l}<input name="${n}" type="${ty}" ${ex}></label>`;
@@ -12430,8 +12430,8 @@ const b=document.getElementById('instb'),go=document.getElementById('instGo'),ti
 document.getElementById('instL').textContent=T.g;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-if(!standalone&&location.protocol.startsWith('http'))b.hidden=false;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!standalone)b.hidden=false});
+const inApp=/AMGReachApp/.test(navigator.userAgent);if(!standalone&&!inApp&&location.protocol.startsWith('http'))b.hidden=false;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!standalone&&!inApp)b.hidden=false});
 addEventListener('appinstalled',()=>{b.hidden=true});
 go.onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;tip.hidden=true}else{tip.textContent=ios?T.i:T.o;tip.hidden=!tip.hidden}};
 document.addEventListener('click',e=>{if(!b.contains(e.target))tip.hidden=true});
