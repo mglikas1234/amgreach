@@ -615,7 +615,15 @@ const AUTH={
  sess(role){try{const id=localStorage.getItem('amg-sess-'+role);return id&&AUTH.get(id)||null}catch(e){return null}},
  login(role,u){try{localStorage.setItem('amg-sess-'+role,u.id)}catch(e){}},
  logout(role){try{localStorage.removeItem('amg-sess-'+role)}catch(e){}},
- send(to,ch,purpose,lang){const code=String(100000+Math.floor(Math.random()*900000));bus.write(b=>{b.codes=b.codes||{};b.codes[ch+':'+to]={code,t:Date.now()};b.outbox=b.outbox||[];b.outbox.unshift({to,ch,purpose,code,t:Date.now()});b.outbox.length=Math.min(b.outbox.length,40)});return code},
+ /* Real SMS: when config.js has AMG_CONFIG.firebase (Firebase phone sign-in) and the app runs on its own https site, the SMS code is sent and checked by Firebase. Otherwise codes go to the demo inbox. */
+ fbOn(){const c=(window.AMG_CONFIG||{}).firebase;return !!(c&&c.apiKey&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))},
+ fbLib(){return AUTH._fbp||(AUTH._fbp=(async()=>{const ld=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{AUTH._fbp=null;no(new Error('load'))};document.head.appendChild(s)});if(!window.firebase)await ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');if(!firebase.auth)await ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');if(!firebase.apps.length)firebase.initializeApp(window.AMG_CONFIG.firebase);return firebase.auth()})())},
+ e164(p){p=digits(p);if(p.startsWith('00'))p=p.slice(2);if(p.length===10&&/^[26]/.test(p))p='30'+p;return '+'+p},
+ _conf:{},smsErr:'',
+ smsMsg(code,el){const M={'auth/invalid-phone-number':['The mobile number is not valid.','Ο αριθμός κινητού δεν είναι έγκυρος.'],'auth/too-many-requests':['Too many attempts. Try again later.','Πολλές προσπάθειες. Δοκιμάστε ξανά αργότερα.'],'auth/quota-exceeded':['Daily SMS limit reached. Try again tomorrow.','Συμπληρώθηκε το ημερήσιο όριο SMS. Δοκιμάστε αύριο.'],'auth/operation-not-allowed':['SMS sign-in is not switched on in Firebase.','Η σύνδεση με SMS δεν έχει ενεργοποιηθεί στο Firebase.'],'auth/captcha-check-failed':['This site is not authorised for SMS in Firebase.','Το site δεν έχει εγκριθεί για SMS στο Firebase.'],'auth/unauthorized-domain':['This site is not authorised for SMS in Firebase.','Το site δεν έχει εγκριθεί για SMS στο Firebase.']};const m=M[code]||['The SMS could not be sent. Please try again.','Το SMS δεν στάλθηκε. Δοκιμάστε ξανά.'];return m[el?1:0]},
+ async fbSend(to,lang){const el=!(lang==='en'||lang===0);try{const a=await AUTH.fbLib();a.languageCode=el?'el':'en';let box=document.getElementById('amg-rc');if(AUTH._rv){try{AUTH._rv.clear()}catch(e){}if(box)box.remove();box=null}if(!box){box=document.createElement('div');box.id='amg-rc';document.body.appendChild(box)}AUTH._rv=new firebase.auth.RecaptchaVerifier(box,{size:'invisible'});AUTH._conf[to]=await a.signInWithPhoneNumber(AUTH.e164(to),AUTH._rv);AUTH.smsErr='';document.dispatchEvent(new CustomEvent('amg-sms',{detail:{to,ok:true}}))}catch(e){AUTH.smsErr=AUTH.smsMsg(e&&e.code,el);document.dispatchEvent(new CustomEvent('amg-sms',{detail:{to,ok:false,err:AUTH.smsErr}}))}},
+ async checkA(to,ch,code){if(ch==='sms'&&AUTH.fbOn()){const c=AUTH._conf[to];if(!c)return false;try{await c.confirm(String(code).trim());try{await firebase.auth().signOut()}catch(e){}return true}catch(e){return false}}return AUTH.check(to,ch,code)},
+ send(to,ch,purpose,lang){if(ch==='sms'&&AUTH.fbOn()){AUTH.smsErr='';AUTH.fbSend(to,lang);return null}const code=String(100000+Math.floor(Math.random()*900000));bus.write(b=>{b.codes=b.codes||{};b.codes[ch+':'+to]={code,t:Date.now()};b.outbox=b.outbox||[];b.outbox.unshift({to,ch,purpose,code,t:Date.now()});b.outbox.length=Math.min(b.outbox.length,40)});return code},
  check(to,ch,code){const c=(bus.read().codes||{})[ch+':'+to];return !!(c&&c.code===String(code).trim()&&Date.now()-c.t<15*60000)},
  async create(o){const salt=Math.random().toString(36).slice(2);const u={id:(o.role[0])+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now(),...o,email:String(o.email||'').trim().toLowerCase(),salt,pw:o.pw?await AUTH.hash(o.pw,salt):null};return AUTH.save(u)},
  async verifyPw(u,pw){return !!(u&&u.pw&&u.pw===await AUTH.hash(pw,u.salt))}
@@ -12175,16 +12183,37 @@ function openTrk(id){TRK=+id;const o=S.orders.find(x=>x.id===TRK);if(!o)return;c
  ${EMBED_MAPS?`<iframe class="gmf" style="height:240px;margin-top:12px" loading="lazy" title="Google Maps" src="${pick?gemb(GQ(r)):'https://maps.google.com/maps?saddr='+GQ(r)+'&daddr='+dst+'&output=embed'}"></iframe>`:''}
  <p style="margin:12px 0 0"><a class="gml1" target="_blank" rel="noopener" href="${pick?gdir(GQ(r)):gdir(dst,GQ(r))}">${esc(pick?t('gDir'):t('gRoute'))}</a></p>
  <p class="desc" style="margin:10px 0 0;font-size:13px">${esc(t('tSim'))}</p>`;
- $('trk').hidden=false;document.body.style.overflow='hidden';trkUpd()}
+ $('trk').hidden=false;document.body.style.overflow='hidden';TG=null;
+ if(gmOn()&&!pick){const sv=$('trkMap');if(sv){sv.insertAdjacentHTML('beforebegin','<div id="trkG" role="img" aria-label="'+esc(t('tLive'))+'" style="height:280px;border-radius:14px;overflow:hidden;background:var(--card)"></div>');sv.remove()}const fr=$('trkBody').querySelector('iframe.gmf');if(fr)fr.remove();gmLib().then(()=>trkGInit(o)).catch(()=>{})}
+ trkUpd()}
 function trkUpd(){if(TRK==null||$('trk').hidden)return;const o=S.orders.find(x=>x.id===TRK);if(!o)return;const pick=o.opt&&o.opt.pick,li=L();
  const m=trkEta(o);{let rb=$('trkRate');if(o.st==='done'&&o.mine&&!rtOf(o)){if(!rb){rb=document.createElement('button');rb.id='trkRate';rb.className='btn';rb.style.cssText='width:100%;margin:10px 0';rb.dataset.rate=o.id;rb.textContent='★ '+tt('Rate order, shop and courier','Βαθμολογήστε παραγγελία, κατάστημα και διανομέα');rb.onclick=()=>{closeTrk();openRt(o.id)};$('trkSteps').after(rb)}}else if(rb)rb.remove()}
  $('trkMin').textContent=o.st==='done'?t('tDone'):o.st==='cancel'?t('tCan'):m==null?'—':t('tMin',m);
  $('trkClock').textContent=o.st==='done'?'✓':m==null?'—':new Date(Date.now()+m*60000).toLocaleTimeString(li?'el-GR':'en-GB',{hour:'2-digit',minute:'2-digit'});
  const st=[['sent',t('tS1')],['preparing',t('tS2')],['ready',pick?t('tS3p'):t('tS3')],...(pick?[]:[['road',t('tS4')]]),['done',pick?t('tS5p'):t('tS5')]],ord={placed:0,held:0,sent:1,preparing:2,ready:3,road:4,done:5},cur=ord[o.st]||0;
  $('trkSteps').innerHTML=st.map(([k,l])=>{const v=ord[k];return `<div class="${cur>=v?'d':''} ${cur===v?'c':''}"><i></i><span>${esc(l)}</span></div>`}).join('');
- if(pick)return;const p=$('trkPath'),car=$('trkCar');if(!p||!car)return;let k=0;if(o.st==='road')k=o.ext?extK(o):Math.min(1,(Date.now()-o.d0)/o.dur);else if(o.st==='done')k=1;
- const pt=p.getPointAtLength(k*p.getTotalLength());car.setAttribute('transform',`translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
+ if(pick)return;trkGUpd(o);const p=$('trkPath'),car=$('trkCar');if(p&&car){let k=0;if(o.st==='road')k=o.ext?extK(o):Math.min(1,(Date.now()-o.d0)/o.dur);else if(o.st==='done')k=1;
+ const pt=p.getPointAtLength(k*p.getTotalLength());car.setAttribute('transform',`translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);}if(!$('trkWho'))return;
  $('trkWho').textContent=(o.ext&&o.cr?t('tApp')+' ':'')+(o.st==='road'?t('tWho',o.cr?CN(o.cr):'')+(o.ext&&o.locSrc==='gps'?' (GPS)':''):o.st==='done'?t('tDel'):o.cr?t('tAssigned',CN(o.cr)):t('tWait'))}
+// ================= live Google map (Maps JavaScript API; needs AMG_CONFIG.mapsApiKey) =================
+const MAPKEY=((window.AMG_CONFIG||{}).mapsApiKey||'').trim();
+const gmOn=()=>!!MAPKEY&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host);
+let gmLoad=null,TG=null;
+function gmLib(){return gmLoad||(gmLoad=new Promise((ok,no)=>{window.__amgGm=ok;const sc=document.createElement('script');sc.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(MAPKEY)+'&v=weekly&libraries=geometry&loading=async&callback=__amgGm&language='+(L()?'el':'en')+'&region=GR';sc.async=true;sc.onerror=()=>{gmLoad=null;no()};document.head.appendChild(sc)}))}
+const gmPin=(txt,bg)=>({path:'M12 0C5.4 0 0 5.4 0 12c0 9 12 24 12 24s12-15 12-24C24 5.4 18.6 0 12 0z',fillColor:bg,fillOpacity:1,strokeColor:'#fff',strokeWeight:2,scale:1.3,anchor:new google.maps.Point(12,36),labelOrigin:new google.maps.Point(12,12)});
+function trkGInit(o){const el=$('trkG');if(!el||!window.google||!google.maps)return;const r=item(o.items[0].id).r,from=o.from||GEO[r],to=o.to||(S.co&&S.co.geo)||AREA[(S.co||{}).area]||AREA['Νέα Ερυθραία'];const F={lat:from[0],lng:from[1]},T={lat:to[0],lng:to[1]};
+ const map=new google.maps.Map(el,{center:F,zoom:14,disableDefaultUI:true,zoomControl:true,fullscreenControl:true,clickableIcons:false,gestureHandling:'cooperative'});
+ new google.maps.Marker({map,position:F,title:R[r].n[L()],icon:gmPin('',R[r].c||'#d93a24'),label:{text:'🍽',fontSize:'14px'}});
+ new google.maps.Marker({map,position:T,title:tt('Delivery address','Διεύθυνση παράδοσης'),icon:gmPin('','#2d4a3e'),label:{text:'🏠',fontSize:'14px'}});
+ const car=new google.maps.Marker({map,position:F,title:tt('Courier','Διανομέας'),label:{text:'🛵',fontSize:'22px'},icon:{path:google.maps.SymbolPath.CIRCLE,scale:16,fillColor:'#fff',fillOpacity:1,strokeColor:'#d93a24',strokeWeight:3},visible:false,zIndex:9});
+ const b=new google.maps.LatLngBounds();b.extend(F);b.extend(T);map.fitBounds(b,40);
+ TG={id:o.id,map,car,path:[new google.maps.LatLng(F),new google.maps.LatLng(T)],line:new google.maps.Polyline({map,path:[F,T],strokeColor:'#d93a24',strokeOpacity:.35,strokeWeight:4,geodesic:true})};
+ try{new google.maps.DirectionsService().route({origin:F,destination:T,travelMode:google.maps.TravelMode.DRIVING},(res,st)=>{if(st==='OK'&&TG&&TG.id===o.id){TG.path=res.routes[0].overview_path;TG.line.setPath(TG.path);TG.line.setOptions({strokeOpacity:.8})}trkUpd()})}catch(e){}
+ trkUpd()}
+function gmAlong(path,k){const g=google.maps.geometry;const d=[0];for(let i=1;i<path.length;i++){const a=path[i-1],c=path[i];d.push(d[i-1]+(g?g.spherical.computeDistanceBetween(a,c):Math.hypot(a.lat()-c.lat(),a.lng()-c.lng())))}const tot=d[d.length-1]||1,want=k*tot;let i=1;while(i<d.length-1&&d[i]<want)i++;const a=path[i-1],c=path[i],f=Math.max(0,Math.min(1,(want-d[i-1])/((d[i]-d[i-1])||1)));return {lat:a.lat()+(c.lat()-a.lat())*f,lng:a.lng()+(c.lng()-a.lng())*f}}
+function trkGUpd(o){if(!TG||TG.id!==o.id||!window.google)return;let k=0;if(o.st==='road')k=o.ext?extK(o):Math.min(1,(Date.now()-o.d0)/o.dur);else if(o.st==='done')k=1;
+ const show=!!o.cr&&['ready','road','done'].includes(o.st)||o.st==='road';TG.car.setVisible(show);if(!show)return;
+ const pos=o.ext&&o.loc&&o.st==='road'?{lat:o.loc[0],lng:o.loc[1]}:gmAlong(TG.path,k);TG.car.setPosition(pos)}
 // ================= customer ratings (order, shop, courier) =================
 const RTL=[['o',['How was the order?','Πώς ήταν η παραγγελία;']],['s',['The shop','Το κατάστημα']],['c',['The courier','Ο διανομέας']]];
 const rAll=()=>Object.values(bus.read().ratings||{});
@@ -12273,7 +12302,8 @@ const me=()=>AUTH.sess('customer');
 function acctChip(){const u=me(),b=$('acct');if(!b)return;b.textContent=u?(u.type==='guest'?tt('Guest: ','Επισκέπτης: '):'')+u.first:tt('Log in','Σύνδεση')}
 function auOpen(v,next){AU={v:v||'choose',next:next||null,pend:AU.pend,err:''};auRender();$('au').hidden=false;document.body.style.overflow='hidden'}
 function auClose(){$('au').hidden=true;document.body.style.overflow=''}
-const demoBox=()=>{const o=(bus.read().outbox||[]).filter(m=>AU.pend&&(m.to===AU.pend.email||m.to===AU.pend.phone)).slice(0,2);return o.length?`<p class="demo">${esc(tt('Demo inbox (instead of real SMS/email): ','Θυρίδα επίδειξης (αντί για πραγματικό SMS/email): '))}${o.map(m=>`${m.ch==='sms'?'SMS':'Email'} → ${esc(m.to)}: <b>${m.code}</b>`).join(' · ')}</p>`:''};
+const smsHint=()=>AUTH.fbOn()&&AU.pend&&AU.pend.needP?`<p class="desc" role="status">${esc(AU.smsOk?tt('We sent an SMS with a 6-digit code to ','Στείλαμε SMS με 6ψήφιο κωδικό στο ')+AUTH.e164(AU.pend.phone)+'.':tt('Sending the SMS…','Αποστολή SMS…'))}</p>`:'';
+const demoBox=()=>smsHint()+(()=>{const o=(bus.read().outbox||[]).filter(m=>AU.pend&&(m.to===AU.pend.email||m.to===AU.pend.phone)).slice(0,2);return o.length?`<p class="demo">${esc(tt('Demo inbox (instead of real SMS/email): ','Θυρίδα επίδειξης (αντί για πραγματικό SMS/email): '))}${o.map(m=>`${m.ch==='sms'?'SMS':'Email'} → ${esc(m.to)}: <b>${m.code}</b>`).join(' · ')}</p>`:''})();
 const SOC=[['google','Google'],['apple','Apple'],['facebook','Facebook']];
 
 /* Real Google sign-in (Gmail). Active when config.js sets AMG_CONFIG.googleClientId and the app runs on its own https site. */
@@ -12315,7 +12345,8 @@ function auRender(){const v=AU.v,u=me();let h='';const F=(n,l,ty='text',ex='')=>
   ${u.type==='guest'?'':`<label class="chk"><input type="checkbox" id="auMkt" ${u.mkt?'checked':''}>${tt('Receive AMGReach offers','Λήψη προσφορών AMGReach')}</label>`}
   <button class="btn ghost" style="width:100%;margin-top:8px" data-au="logout">${tt('Log out','Αποσύνδεση')}</button>${u.type==='guest'?'':`<button class="btn ghost" style="width:100%;margin-top:8px" data-au="delete">${tt('Delete my account','Διαγραφή λογαριασμού')}</button>`}`}
  $('auH').textContent=v==='acct'?tt('My account','Ο λογαριασμός μου'):v==='verify'?tt('Verification','Επιβεβαίωση'):tt('Log in or register','Σύνδεση ή εγγραφή');$('auBody').innerHTML=(AU.err&&v==='choose'?`<p class="err" role="alert">${esc(AU.err)}</p>`:'')+h;gsiMount()}
-function auSend(p){AU.pend=p;if(p.needE)AUTH.send(p.email,'email',p.k,L());if(p.needP)AUTH.send(p.phone,'sms',p.k,L());AU.v='verify';AU.err='';auRender()}
+document.addEventListener('amg-sms',e=>{if(!AU.pend||e.detail.to!==AU.pend.phone)return;AU.err=e.detail.ok?'':e.detail.err;AU.smsOk=e.detail.ok;if(!$('au').hidden)auRender()});
+function auSend(p){AU.smsOk=false;AU.pend=p;if(p.needE)AUTH.send(p.email,'email',p.k,L());if(p.needP)AUTH.send(p.phone,'sms',p.k,L());AU.v='verify';AU.err='';auRender()}
 async function auSubmit(e){e.preventDefault();const f=e.target,k=f.dataset.k,v=n=>f.elements[n]?f.elements[n].value.trim():'',ck=n=>f.elements[n]&&f.elements[n].checked;AU.err='';
  const bad=m=>{AU.err=m;if(k==='phone'){auPhone();return}auRender();return};
  if(k==='login'){const u=AUTH.byEmail('customer',v('email'));if(!u||u.type==='guest'||!(await AUTH.verifyPw(u,v('pw'))))return bad(tt('Wrong email or password.','Λάθος email ή κωδικός.'));if(!u.ev||!u.pv)return auSend({k:'login',uid:u.id,email:u.email,phone:u.phone,needE:!u.ev,needP:!u.pv});return auDone(u)}
@@ -12325,7 +12356,7 @@ async function auSubmit(e){e.preventDefault();const f=e.target,k=f.dataset.k,v=n
   if(k==='social'){let u=AUTH.byEmail('customer',v('email'));if(!u||u.type==='guest')u=await AUTH.create({role:'customer',type:'perm',prov:AU.soc,first:v('first'),last:v('last'),email:v('email'),phone:'',mkt:ck('mkt'),mktT:ck('mkt')?Date.now():null,ev:true,pv:false,terms:true});AUTH.login('customer',u);if(!u.pv){AU.v='phone';return auPhone()}return auDone(u)}
   return auSend({k,first:v('first'),last:v('last'),email:v('email'),phone:digits(v('phone')),pw:v('pw'),mkt:ck('mkt'),needE:k==='reg',needP:true})}
  if(k==='phone'){if(AU.newG&&!ck('terms'))return bad(tt('Please accept the terms.','Αποδεχθείτε τους όρους.'));if(AU.newG){const u0=me();u0.terms=true;u0.mkt=ck('mkt');u0.mktT=u0.mkt?Date.now():null;AUTH.save(u0)}if(digits(v('phone')).length!==10)return bad(tt('Please add a valid 10-digit mobile.','Συμπληρώστε έγκυρο 10ψήφιο κινητό.'));const u=me();return auSend({k:'phone',uid:u.id,email:u.email,phone:digits(v('phone')),needE:false,needP:true})}
- if(k==='verify'){const p=AU.pend;if(p.needE&&!AUTH.check(p.email,'email',v('ce')))return bad(tt('The email code is not right.','Ο κωδικός email δεν είναι σωστός.'));if(p.needP&&!AUTH.check(p.phone,'sms',v('cp')))return bad(tt('The SMS code is not right.','Ο κωδικός SMS δεν είναι σωστός.'));
+ if(k==='verify'){const p=AU.pend;if(p.needE&&!(await AUTH.checkA(p.email,'email',v('ce'))))return bad(tt('The email code is not right.','Ο κωδικός email δεν είναι σωστός.'));if(p.needP&&!(await AUTH.checkA(p.phone,'sms',v('cp'))))return bad(tt('The SMS code is not right.','Ο κωδικός SMS δεν είναι σωστός.'));
   let u;if(p.uid){u=AUTH.get(p.uid);if(p.needE)u.ev=true;if(p.needP){u.pv=true;u.phone=p.phone}AUTH.save(u)}
   else u=await AUTH.create({terms:true,role:'customer',type:p.k==='guest'?'guest':'perm',first:p.first,last:p.last,email:p.email,phone:p.phone,pw:p.pw||null,mkt:p.mkt,mktT:p.mkt?Date.now():null,ev:p.k==='reg',pv:true});
   AU.pend=null;return auDone(u)}}

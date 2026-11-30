@@ -43,6 +43,7 @@ h1{font-size:28px;line-height:1.1;margin:6px 0 6px}h2{font-size:19px;margin:0 0 
 <body>
 <header><b>AMGReach · <span data-i="brand"></span></b><span class="lg"><button data-lang="el">ΕΛ</button><button data-lang="en">EN</button></span></header>
 <main id="app"></main>
+<script src="config.js"></script>
 <script>
 {
 /* AMGReach shared bus: same-browser sync between customer app, courier app and ops console (localStorage + BroadcastChannel). A real deployment replaces this with a server. */
@@ -70,7 +71,15 @@ const AUTH={
  sess(role){try{const id=localStorage.getItem('amg-sess-'+role);return id&&AUTH.get(id)||null}catch(e){return null}},
  login(role,u){try{localStorage.setItem('amg-sess-'+role,u.id)}catch(e){}},
  logout(role){try{localStorage.removeItem('amg-sess-'+role)}catch(e){}},
- send(to,ch,purpose,lang){const code=String(100000+Math.floor(Math.random()*900000));bus.write(b=>{b.codes=b.codes||{};b.codes[ch+':'+to]={code,t:Date.now()};b.outbox=b.outbox||[];b.outbox.unshift({to,ch,purpose,code,t:Date.now()});b.outbox.length=Math.min(b.outbox.length,40)});return code},
+ /* Real SMS: when config.js has AMG_CONFIG.firebase (Firebase phone sign-in) and the app runs on its own https site, the SMS code is sent and checked by Firebase. Otherwise codes go to the demo inbox. */
+ fbOn(){const c=(window.AMG_CONFIG||{}).firebase;return !!(c&&c.apiKey&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))},
+ fbLib(){return AUTH._fbp||(AUTH._fbp=(async()=>{const ld=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{AUTH._fbp=null;no(new Error('load'))};document.head.appendChild(s)});if(!window.firebase)await ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');if(!firebase.auth)await ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');if(!firebase.apps.length)firebase.initializeApp(window.AMG_CONFIG.firebase);return firebase.auth()})())},
+ e164(p){p=digits(p);if(p.startsWith('00'))p=p.slice(2);if(p.length===10&&/^[26]/.test(p))p='30'+p;return '+'+p},
+ _conf:{},smsErr:'',
+ smsMsg(code,el){const M={'auth/invalid-phone-number':['The mobile number is not valid.','Ο αριθμός κινητού δεν είναι έγκυρος.'],'auth/too-many-requests':['Too many attempts. Try again later.','Πολλές προσπάθειες. Δοκιμάστε ξανά αργότερα.'],'auth/quota-exceeded':['Daily SMS limit reached. Try again tomorrow.','Συμπληρώθηκε το ημερήσιο όριο SMS. Δοκιμάστε αύριο.'],'auth/operation-not-allowed':['SMS sign-in is not switched on in Firebase.','Η σύνδεση με SMS δεν έχει ενεργοποιηθεί στο Firebase.'],'auth/captcha-check-failed':['This site is not authorised for SMS in Firebase.','Το site δεν έχει εγκριθεί για SMS στο Firebase.'],'auth/unauthorized-domain':['This site is not authorised for SMS in Firebase.','Το site δεν έχει εγκριθεί για SMS στο Firebase.']};const m=M[code]||['The SMS could not be sent. Please try again.','Το SMS δεν στάλθηκε. Δοκιμάστε ξανά.'];return m[el?1:0]},
+ async fbSend(to,lang){const el=!(lang==='en'||lang===0);try{const a=await AUTH.fbLib();a.languageCode=el?'el':'en';let box=document.getElementById('amg-rc');if(AUTH._rv){try{AUTH._rv.clear()}catch(e){}if(box)box.remove();box=null}if(!box){box=document.createElement('div');box.id='amg-rc';document.body.appendChild(box)}AUTH._rv=new firebase.auth.RecaptchaVerifier(box,{size:'invisible'});AUTH._conf[to]=await a.signInWithPhoneNumber(AUTH.e164(to),AUTH._rv);AUTH.smsErr='';document.dispatchEvent(new CustomEvent('amg-sms',{detail:{to,ok:true}}))}catch(e){AUTH.smsErr=AUTH.smsMsg(e&&e.code,el);document.dispatchEvent(new CustomEvent('amg-sms',{detail:{to,ok:false,err:AUTH.smsErr}}))}},
+ async checkA(to,ch,code){if(ch==='sms'&&AUTH.fbOn()){const c=AUTH._conf[to];if(!c)return false;try{await c.confirm(String(code).trim());try{await firebase.auth().signOut()}catch(e){}return true}catch(e){return false}}return AUTH.check(to,ch,code)},
+ send(to,ch,purpose,lang){if(ch==='sms'&&AUTH.fbOn()){AUTH.smsErr='';AUTH.fbSend(to,lang);return null}const code=String(100000+Math.floor(Math.random()*900000));bus.write(b=>{b.codes=b.codes||{};b.codes[ch+':'+to]={code,t:Date.now()};b.outbox=b.outbox||[];b.outbox.unshift({to,ch,purpose,code,t:Date.now()});b.outbox.length=Math.min(b.outbox.length,40)});return code},
  check(to,ch,code){const c=(bus.read().codes||{})[ch+':'+to];return !!(c&&c.code===String(code).trim()&&Date.now()-c.t<15*60000)},
  async create(o){const salt=Math.random().toString(36).slice(2);const u={id:(o.role[0])+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now(),...o,email:String(o.email||'').trim().toLowerCase(),salt,pw:o.pw?await AUTH.hash(o.pw,salt):null};return AUTH.save(u)},
  async verifyPw(u,pw){return !!(u&&u.pw&&u.pw===await AUTH.hash(pw,u.salt))}
@@ -107,6 +116,7 @@ async function photo(f){if(!f)return'';const im=await createImageBitmap(f);const
 let PEND=null;
 function demoIn(){if(!PEND)return'';const o=(bus.read().outbox||[]).filter(m=>m.to===PEND.email||m.to===PEND.phone).slice(0,2);return o.length?`<p class="desc" style="background:#fff6d6;color:#5a4300;border-radius:10px;padding:8px">${t('demoIn')} ${o.map(m=>(m.ch==='sms'?'SMS':'Email')+' → '+esc(m.to)+': <b>'+m.code+'</b>').join(' · ')}</p>`:''}
 function viewVerify(){return `<h1>${t('vT')}</h1><div class="card" style="max-width:640px"><form id="fVer" novalidate><p class="desc">${t('vSub')}</p>${PEND.needE?`<label class="fld">${t('ce',esc(PEND.email))}<input name="ce" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>`:''}${PEND.needP?`<label class="fld">${t('cp',esc(PEND.phone))}<input name="cp" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>`:''}${demoIn()}<p class="err" role="alert">${esc(ERR)}</p><button class="btn" style="width:100%">${t('vGo')}</button><button type="button" class="btn ghost" id="resend" style="width:100%;margin-top:8px">${t('resend')}</button></form></div>`}
+document.addEventListener('amg-sms',e=>{if(!PEND||e.detail.to!==PEND.phone)return;ERR=e.detail.ok?'':e.detail.err;lastH='';render()});
 function sendCodes(p){PEND=p;if(p.needE)AUTH.send(p.email,'email','courier',LANG);if(p.needP)AUTH.send(p.phone,'sms','courier',LANG);ERR='';lastH='';render()}
 function viewOut(){if(PEND)return viewVerify();return `<h1>${t('hello')}</h1><p class="sub">${t('helloSub')}</p>
  <div class="tabs"><button class="btn ${MODE==='login'?'':'ghost'}" data-mode="login">${t('login')}</button><button class="btn ${MODE==='join'?'':'ghost'}" data-mode="join">${t('join')}</button></div>
@@ -152,7 +162,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('button');if(!el
  else if(el.id==='logout'){upd(c=>{c.shift=false;c.loc=null});stopLoc();setMe(null);lastH='';render()}
  else if(el.id==='delMe'){stopLoc();bus.write(b=>{delete b.couriers[ME]});setMe(null);lastH='';render()}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=n=>(f.elements[n]&&f.elements[n].value||'').trim(),ph=digits(v('phone')),b=bus.read();
- if(f.id==='fVer'){const p=PEND;if((p.needE&&!AUTH.check(p.email,'email',v('ce')))||(p.needP&&!AUTH.check(p.phone,'sms',v('cp')))){ERR=t('vBad');lastH='';render();return}ERR='';PEND=null;
+ if(f.id==='fVer'){const p=PEND;if((p.needE&&!(await AUTH.checkA(p.email,'email',v('ce'))))||(p.needP&&!(await AUTH.checkA(p.phone,'sms',v('cp'))))){ERR=t('vBad');lastH='';render();return}ERR='';PEND=null;
   if(p.k==='login'){setMe(p.pid);bus.write(bb=>{const c=bb.couriers[p.pid];if(c){c.pv=true}})}
   else if(p.k==='invite'){bus.write(bb=>{const c=bb.couriers[p.pid];if(c){c.ev=true;c.pv=true;c.st='active';c.consent=true;c.consentT=Date.now()}})}
   else{const pid='p'+Date.now().toString(36);bus.write(bb=>{bb.couriers[pid]={...p.data,pid,ev:true,pv:true,src:'self',st:'pending',consent:true,consentT:Date.now(),shift:false,t:Date.now()}});setMe(pid)}
