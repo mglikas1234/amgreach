@@ -14,8 +14,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -24,7 +24,14 @@ jobs:
           gradle-version: '8.7'
       - name: Build the APK
         working-directory: android
-        run: gradle assembleDebug --no-daemon
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+      - name: Show the build error
+        if: failure()
+        shell: bash
+        run: grep -E "error:|What went wrong|Could not|FAILURE|> " build.log | head -30 | while IFS= read -r l; do echo "::error::$l"; done
       - name: Name the file
         run: cp android/app/build/outputs/apk/debug/app-debug.apk AMGReach.apk
       - uses: actions/upload-artifact@v4
