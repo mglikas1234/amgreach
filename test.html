@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMGReach test bench</title>
+<style>
+/* VOICE: a lab bench, calm and exact. IDEA: three devices on one desk, wired together.
+   PICTURE: two phones and a console side by side, a checklist that ticks itself.
+   COLOUR: AMGReach red on warm near-black desk. TYPE: system UI. LAYOUT: steps rail + three frames; tabs on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#f4eeea,#120d0b);--ink:light-dark(#1d1512,#f5ece7);--mut:light-dark(#6d625c,#b3a59d);--card:light-dark(#fff,#1f1815);--line:light-dark(#e3d8d1,#3a2f2a);--red:#d93a24;--ok:#1f7a3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#1d1512;color:#fff;padding:12px max(2vw,14px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+header h1{font-size:18px;margin:0}header .acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--red);color:#fff;border:0;border-radius:10px;min-height:42px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}.btn.ghost{background:transparent;border:1px solid #fff6}.btn:disabled{opacity:.5}
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:12px;padding:12px max(2vw,14px);height:calc(100vh - 66px)}
+aside{background:var(--card);border-radius:16px;padding:14px;overflow:auto}aside h2{font-size:15px;margin:0 0 8px}
+ol{list-style:none;padding:0;margin:0}ol li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+ol li i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff}
+ol li.ok i{background:var(--ok);border-color:var(--ok)}ol li.ok i::after{content:'✓'}ol li.bad i{background:var(--red);border-color:var(--red)}ol li.bad i::after{content:'!'}ol li.run{font-weight:700}
+.note{color:var(--mut);font-size:13px}#log{font:12px/1.4 ui-monospace,monospace;white-space:pre-wrap;color:var(--mut);margin-top:10px;max-height:160px;overflow:auto}
+section{display:flex;flex-direction:column;min-height:0}.desk{display:grid;grid-template-columns:360px 360px minmax(0,1fr) minmax(0,1fr);gap:12px;min-height:0;flex:1}
+.dev{display:flex;flex-direction:column;min-height:0}.dev b{font-size:13px;margin:0 0 6px 4px;color:var(--mut)}
+.dev .frame{flex:1;border-radius:26px;border:10px solid #1d1512;overflow:hidden;background:#fff;min-height:0}.dev.wide .frame{border-radius:14px;border-width:6px}
+iframe{width:100%;height:100%;border:0;display:block}
+.tabs{display:none}
+@media(max-width:1750px){.wrap{height:auto}.desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dev{height:80vh}.dev.wide{height:75vh}}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;height:auto}.desk{display:block}.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700}.tabs button.on{background:var(--red);color:#fff;border-color:var(--red)}
+ .dev{height:78vh;display:none}.dev.on{display:flex}}
+</style>
+</head>
+<body>
+<header><h1>AMGReach · Πάγκος δοκιμής: πελάτης + διανομέας + κατάστημα + διαχείριση</h1>
+<div class="acts"><button class="btn" id="auto">▶ Αυτόματη πλήρης δοκιμή</button><button class="btn ghost" id="reset">Μηδενισμός δεδομένων</button></div></header>
+<div class="wrap">
+<aside>
+ <h2>Βήματα δοκιμής</h2>
+ <p class="note">Κάντε τα βήματα με το χέρι στις τέσσερις εφαρμογές ή πατήστε «Αυτόματη πλήρης δοκιμή». Κάθε βήμα σημειώνεται μόλις γίνει.</p>
+ <ol id="steps"></ol>
+ <div id="log"></div>
+ <h2 style="margin-top:14px">Θυρίδα επίδειξης (SMS / email)</h2><p class="note">Οι κωδικοί επιβεβαίωσης και οι προσφορές που «στέλνονται». Σε πραγματική λειτουργία φεύγουν με SMS και email.</p><div id="outbox" class="note"></div>
+ <p class="note">Οι τέσσερις εφαρμογές τρέχουν μαζί σε αυτή τη σελίδα και μοιράζονται τα ίδια δεδομένα. Παραγγελίες, πληρωμές και θέση διανομέα είναι προσομοίωση.</p>
+</aside>
+<section>
+ <div class="tabs" role="tablist"><button class="on" data-tab="0">Πελάτης</button><button data-tab="1">Διανομέας</button><button data-tab="2">Κατάστημα</button><button data-tab="3">AMGReach</button></div>
+ <div class="desk">
+  <div class="dev on"><b>Εφαρμογή πελάτη</b><div class="frame"><iframe id="cu" src="index.html" title="Εφαρμογή πελάτη"></iframe></div></div>
+  <div class="dev"><b>Εφαρμογή διανομέα</b><div class="frame"><iframe id="co" src="courier.html" title="Εφαρμογή διανομέα"></iframe></div></div>
+  <div class="dev wide"><b>Κονσόλα καταστήματος</b><div class="frame"><iframe id="sh" src="store.html#pp" title="Κονσόλα καταστήματος"></iframe></div></div>
+  <div class="dev wide"><b>Κονσόλα διαχείρισης AMGReach</b><div class="frame"><iframe id="op" src="ops.html#delivery" title="Κονσόλα διαχείρισης AMGReach"></iframe></div></div>
+ </div>
+</section>
+</div>
+<script>
+{
+const STEPS=[['admin','Η AMGReach συνδέεται στην κονσόλα διαχείρισης'],['join','Ο διανομέας κάνει εγγραφή (όνομα, επώνυμο) με επιβεβαίωση email και SMS'],['approve','Η AMGReach εγκρίνει τον διανομέα'],['shift','Ο διανομέας μπαίνει σε βάρδια (κοινοποίηση τοποθεσίας)'],['lookup','Η AMGReach εντοπίζει τον διανομέα μέσω τηλεφώνου'],['storeIn','Το Pizza Park συνδέεται στη δική του ιδιωτική σελίδα'],['photo','Το κατάστημα ανεβάζει φωτογραφία πιάτου και εμφανίζεται στο site'],['offer','Το κατάστημα φτιάχνει προσφορά συνδυάζοντας προϊόντα και εμφανίζεται στην περιοχή του'],['soldout','Το κατάστημα δηλώνει πιάτο «Μη διαθέσιμο» και ο πελάτης το βλέπει'],['reg','Ο πελάτης διαλέγει περιοχή, περιηγείται ελεύθερα και κάνει εγγραφή στο ταμείο, με επιβεβαίωση email και SMS'],['order','Ο πελάτης παραγγέλνει την προσφορά'],['storeAcc','Το κατάστημα αποδέχεται με χρόνο προετοιμασίας'],['take','Ο διανομέας αποδέχεται την παραγγελία'],['storeRdy','Το κατάστημα δηλώνει την παραγγελία έτοιμη'],['pick','Ο διανομέας την παραλαμβάνει από το κατάστημα'],['live','Ο πελάτης βλέπει τον διανομέα καθ’ οδόν'],['done','Παράδοση με τον κωδικό του πελάτη'],['rate','Ο πελάτης βαθμολογεί παραγγελία, κατάστημα και διανομέα· τη βλέπουν το κατάστημα, ο διανομέας και η AMGReach'],['cdb','Ο πελάτης εμφανίζεται στη βάση πελατών (με συναίνεση για προσφορές)']];
+const st={};let SO=false,soSeen=false,adminIn=false,phSeen=false,ofSeen=false,cdbSeen=false,rateSeen=false;const $=id=>document.getElementById(id);
+const busR=()=>{try{return JSON.parse(localStorage.getItem('amg-bus-v1'))||{orders:{},couriers:{}}}catch(e){return{orders:{},couriers:{}}}};
+function draw(run){$('steps').innerHTML=STEPS.map(([k,l])=>`<li class="${st[k]||''} ${run===k?'run':''}"><i></i><span>${l}</span></li>`).join('')}
+function log(m){$('log').textContent=(new Date().toLocaleTimeString('el-GR')+'  '+m+'\n')+$('log').textContent}
+function watch(){const b=busR(),cs=Object.values(b.couriers).filter(c=>!c.sim),os=Object.values(b.orders);
+ const set=(k,v)=>{if(v&&st[k]!=='ok'){st[k]='ok';log('✓ '+STEPS.find(s=>s[0]===k)[1])}};
+ set('join',cs.some(c=>c.ev&&c.pv));set('approve',cs.some(c=>c.st==='active'));set('shift',cs.some(c=>c.shift&&c.loc));set('lookup',(b.audit||[]).some(a=>cs.some(c=>c.pid===a.pid)));
+ set('admin',adminIn);set('photo',Object.keys(b.media||{}).length>0&&phSeen);set('offer',Object.values(b.offers||{}).flat().length>0&&ofSeen);set('reg',Object.values(b.users||{}).some(u=>u.role==='customer'&&u.pv&&(u.ev||u.type==='guest')));set('rate',rateSeen&&Object.keys(b.ratings||{}).length>0);set('cdb',cdbSeen);set('storeIn',Object.values(b.shops||{}).some(x=>Date.now()-(x.hb||0)<15000));if(Object.values(b.menu||{}).some(v=>v.so))SO=true;set('soldout',SO&&soSeen);set('order',os.length>0);set('storeAcc',os.some(o=>o.kt&&!o.auto));set('storeRdy',os.some(o=>o.readyT&&!o.auto));set('take',os.some(o=>o.courier));set('pick',os.some(o=>['picked','delivered'].includes(o.st)));
+ try{const d=$('cu').contentDocument;set('live',os.some(o=>o.st==='picked')&&d&&d.getElementById('trkWho')&&/εσένα|you/.test(d.getElementById('trkWho').textContent))}catch(e){}
+ set('done',os.some(o=>o.st==='delivered'));draw()}
+setInterval(watch,700);draw();setInterval(()=>{const o=(busR().outbox||[]).slice(0,8);$('outbox').innerHTML=o.map(m=>`<div style="border-bottom:1px solid var(--line);padding:4px 0">${m.ch==='sms'?'SMS':'Email'} → ${String(m.to).replace(/[<>&]/g,'')}: ${m.code?'<b>'+m.code+'</b>':String(m.text||'').replace(/[<>&]/g,'').slice(0,60)}</div>`).join('')||'—'},1000);
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.dev').forEach((d,i)=>d.classList.toggle('on',i==b.dataset.tab))};
+function reload(){return Promise.all(['cu','co','sh','op'].map(id=>new Promise(r=>{const f=$(id);let done=false;f.onload=()=>{if(!done){done=true;r()}};setTimeout(()=>{if(!done){done=true;r()}},8000);try{f.contentWindow.location.reload()}catch(e){f.src=f.getAttribute('src')}})))}
+async function reset(){for(const k of ['amg-bus-v1','amg-courier','amg-co','amg-store','amg-sess-customer','amg-sess-admin','amg-sess-store','amg-area','amg-areas'])try{localStorage.removeItem(k)}catch(e){}for(const k in st)delete st[k];SO=false;soSeen=false;adminIn=false;phSeen=false;ofSeen=false;cdbSeen=false;rateSeen=false;$('log').textContent='';await reload();log('Τα δεδομένα μηδενίστηκαν');draw()}
+$('reset').onclick=reset;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const D=id=>$(id).contentDocument;
+async function waitFor(id,sel,ms=30000,ok=e=>true){const t0=Date.now();while(Date.now()-t0<ms){const e=D(id)&&D(id).querySelector(sel);if(e&&ok(e))return e;await sleep(300)}throw new Error('Δεν βρέθηκε: '+sel)}
+function fill(e,v){e.focus&&e.focus();e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));e.blur&&e.blur()}
+const tab=i=>{const b=document.querySelector(`[data-tab="${i}"]`);if(getComputedStyle(b.parentNode).display!=='none')b.click()};
+async function step(k,fn){draw(k);try{await fn();await sleep(600)}catch(e){st[k]='bad';log('✗ '+e.message);draw();throw e}}
+async function openPP(){const d=D('cu');if(!d.body.classList.contains('home')){if((d.getElementById('restH').textContent||'').includes('Pizza'))return;d.getElementById('backHome').click();await sleep(300)}const W=$('cu').contentWindow;if(!(JSON.parse(W.localStorage.getItem('amg-areas')||'[]')).includes('Νέα Ερυθραία')){(await waitFor('cu','[data-dd="ddA"]')).click();await sleep(200);const cb=await waitFor('cu','[data-ddv="ddA|Νέα Ερυθραία"]');cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}));await sleep(200);(await waitFor('cu','[data-ddok="ddA"]')).click();await sleep(300)}(await waitFor('cu','.shopc[data-rest="pp"]')).click();await sleep(400)}
+const code=to=>{const o=(busR().outbox||[]).find(m=>m.to===to&&m.code);return o?o.code:''};
+async function photoFile(id){const c=document.createElement('canvas');c.width=480;c.height=288;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,480,288);gr.addColorStop(0,'#f2b53a');gr.addColorStop(1,'#d93a24');g.fillStyle=gr;g.fillRect(0,0,480,288);g.fillStyle='#fff3';for(let i=0;i<9;i++){g.beginPath();g.arc(60+i*50,144+Math.sin(i)*60,26,0,7);g.fill()}g.fillStyle='#fff';g.font='bold 34px system-ui';g.fillText('Pizza Park · demo',110,155);
+ const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));const W=$(id).contentWindow;const f=new W.File([bl],'dish.jpg',{type:'image/jpeg'});const dt=new W.DataTransfer();dt.items.add(f);return dt.files}
+$('auto').onclick=async()=>{$('auto').disabled=true;try{await reset();await sleep(1500);const ph='69'+String(Date.now()).slice(-8),em='maria'+String(Date.now()).slice(-5)+'@example.com',cem='kostas'+String(Date.now()).slice(-5)+'@example.com',cph='697'+String(Date.now()).slice(-7);
+ await step('admin',async()=>{tab(3);const f=await waitFor('op','#admF');fill(f.elements.email,'admin@amgreach.demo');fill(f.elements.pw,'admin1234');f.querySelector('button').click();await waitFor('op','#adm',8000,e=>e.hidden);adminIn=true});
+ await step('join',async()=>{tab(1);(await waitFor('co','[data-mode="join"]')).click();await sleep(300);const f=await waitFor('co','#fJoin');fill(f.elements.first,'Μαρία');fill(f.elements.last,'Παπαδοπούλου');fill(f.elements.email,em);fill(f.elements.phone,ph);fill(f.elements.plate,'ΚΗΦ-2026');for(const n of ['lic','ins','cons','terms'])f.elements[n].checked=true;f.querySelector('button.btn').click();
+  const v=await waitFor('co','#fVer');await sleep(400);fill(v.elements.ce,code(em));fill(v.elements.cp,code(ph));v.querySelector('button.btn').click();await waitFor('co','.st.pending')});
+ await step('approve',async()=>{tab(3);(await waitFor('op','[data-pact^="ok|"]')).click();await waitFor('co','#sw',15000)});
+ await step('shift',async()=>{tab(1);(await waitFor('co','#sw')).click();const t0=Date.now();while(!Object.values(busR().couriers).some(c=>!c.sim&&c.loc)){if(Date.now()-t0>20000)throw new Error('Δεν στάλθηκε τοποθεσία');await sleep(400)}});
+ await step('lookup',async()=>{tab(3);fill(await waitFor('op','#locPhone'),ph);(await waitFor('op','#locGo')).click();await waitFor('op','#locRes a.gml1',5000)});
+ await step('storeIn',async()=>{tab(2);$('sh').contentWindow.location.hash='#pp';const f=await waitFor('sh','#fIn');fill(f.elements.pin,'store1234');f.querySelector('button').click();await waitFor('sh','#sw')});
+ await step('photo',async()=>{(await waitFor('sh','[data-tab="menu"]')).click();const inp=await waitFor('sh','input[data-photo="pp14"]');inp.files=await photoFile('sh');inp.dispatchEvent(new Event('change',{bubbles:true}));tab(0);await openPP();await waitFor('cu','#menu img[alt*="Banoffee"]',10000,e=>e.src.startsWith('data:image/jpeg'));phSeen=true;await sleep(1200)});
+ await step('offer',async()=>{tab(2);(await waitFor('sh','[data-tab="offers"]')).click();(await waitFor('sh','[data-ofk="combo"]')).click();(await waitFor('sh','[data-ofq="pp13|1"]')).click();await sleep(200);(await waitFor('sh','[data-ofq="pp1|1"]')).click();await sleep(200);
+  const f=await waitFor('sh','#fOf');fill(f.elements.nel,'Calzone + Τυρόψωμο');fill(f.elements.nen,'Calzone + Cheese bread');fill(f.elements.p,'13');f.elements.p.dispatchEvent(new Event('change',{bubbles:true}));f.querySelector('button.btn').click();tab(0);{const d=D('cu');if(!d.body.classList.contains('home')){d.getElementById('backHome').click();await sleep(300)}}await waitFor('cu','#deals1',10000,e=>/Calzone \+/.test(e.textContent));await sleep(1500);await openPP();await waitFor('cu','#menu .dish',10000,e=>/Calzone \+ Τυρόψωμο|Calzone \+ Cheese/.test($('cu').contentDocument.getElementById('menu').textContent));ofSeen=true;await sleep(1200)});
+ await step('soldout',async()=>{tab(2);(await waitFor('sh','[data-tab="menu"]')).click();(await waitFor('sh','[data-so="pp14"]')).click();tab(0);await openPP();await waitFor('cu','#menu [data-add="pp14"]',10000,e=>e.disabled);soSeen=true;await sleep(1200);tab(2);(await waitFor('sh','[data-so="pp14"]')).click();(await waitFor('sh','[data-tab="orders"]')).click();await waitFor('cu','#menu [data-add="pp14"]',10000,e=>!e.disabled)});
+ await step('reg',async()=>{tab(0);await openPP();const ofb=[...$('cu').contentDocument.querySelectorAll('#menu [data-add^="ofpp"]')][0];if(!ofb)throw new Error('Δεν βρέθηκε η προσφορά');ofb.click();await sleep(300);(await waitFor('cu','#cartbar',5000,e=>!e.hidden)).click();
+  (await waitFor('cu','[data-au="reg"]')).click();const f=await waitFor('cu','#auF[data-k="reg"]');fill(f.elements.first,'Κώστας');fill(f.elements.last,'Ιωάννου');fill(f.elements.email,cem);fill(f.elements.phone,cph);fill(f.elements.pw,'demo-pass-1');f.elements.mkt.checked=true;f.elements.terms.checked=true;f.querySelector('button.btn').click();
+  const v=await waitFor('cu','#auF[data-k="verify"]');await sleep(300);fill(v.elements.ce,code(cem));fill(v.elements.cp,code(cph));v.querySelector('button.btn').click();await waitFor('cu','#coF')});
+ await step('order',async()=>{const f=await waitFor('cu','#coF');fill(f.elements.addr,'Κηφισίας 300');f.elements.area.value='Νέα Κηφισιά';f.elements.area.dispatchEvent(new Event('change',{bubbles:true}));await sleep(300);(await waitFor('cu','#coGo')).click();(await waitFor('cu','#coTrack')).click();await waitFor('cu','#trkMin')});
+ await step('storeAcc',async()=>{tab(2);(await waitFor('sh','[data-prep$="|10"]',20000)).click();(await waitFor('sh','[data-acc]')).click();await waitFor('sh','[data-rdy]')});
+ await step('take',async()=>{tab(1);(await waitFor('co','[data-take]',20000)).click();await waitFor('cu','#trkWho',10000,e=>/Μαρία|Maria/.test(e.textContent))});
+ await step('storeRdy',async()=>{tab(2);await sleep(1500);(await waitFor('sh','[data-rdy]')).click();await waitFor('co','#jPick',10000)});
+ await step('pick',async()=>{tab(1);(await waitFor('co','#jPick',40000)).click();await sleep(500)});
+ await step('live',async()=>{tab(0);await waitFor('cu','#trkWho',10000,e=>/εσένα|you/.test(e.textContent));await sleep(6000)});
+ await step('done',async()=>{const pin=(await waitFor('cu','.pin b')).textContent.trim();tab(1);fill(await waitFor('co','#pin'),pin);(await waitFor('co','#jDel')).click();await waitFor('cu','#trkMin',10000,e=>/Παραδόθηκε|Delivered/.test(e.textContent));tab(0)});
+ await step('rate',async()=>{tab(0);(await waitFor('cu','#trkRate')).click();for(const [k,n] of [['o',5],['s',4],['c',5]]){(await waitFor('cu',`[data-rs="${k}|${n}"]`)).click();await sleep(150)}fill(await waitFor('cu','#rtTxt'),'Πολύ καλή εξυπηρέτηση');(await waitFor('cu','#rtGo')).click();await waitFor('cu','#rtOk');(await waitFor('cu','#rtOk')).click();tab(2);(await waitFor('sh','[data-tab="reviews"]')).click();await waitFor('sh','.kpi .big',10000,e=>/★ 4/.test(e.textContent));tab(1);await waitFor('co','#myRating',10000,e=>/★ 5/.test(e.textContent));tab(3);$('op').contentWindow.location.hash='#ops';await waitFor('op','#rtAdm',10000,e=>/Πολύ καλή εξυπηρέτηση/.test(e.textContent));rateSeen=true;tab(0)});
+ await step('cdb',async()=>{tab(3);$('op').contentWindow.location.hash='#ops';await waitFor('op','#cdbList',10000,e=>e.textContent.includes(cem));cdbSeen=true});
+ log('Η πλήρης δοκιμή ολοκληρώθηκε επιτυχώς')}catch(e){log('Η δοκιμή σταμάτησε')}finally{$('auto').disabled=false}};
+}
+</script>
+</body>
+</html>
