@@ -17,7 +17,7 @@
    Leave a value empty to keep the demo behaviour for that feature. */
 window.AMG_CONFIG = {
   googleClientId: '478040512098-834lksc0q04gv847rdnp96dvcod816jt.apps.googleusercontent.com',
-  mapsApiKey: 'AIzaSyDWA5f8UHrbptIlc2cRYeXZZ1C1IpCeUAw',
+  mapsApiKey: 'AIzaSyBwL8yb6vWVgw-oxwZt9RdBvG3rCQjtsNk',
   firebase: {
     apiKey: "AIzaSyCZQBKzZm9JEaHA5w0Fe7DhvbgDBv-e0IY",
     authDomain: "amgreach.firebaseapp.com",
