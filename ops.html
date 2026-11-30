@@ -178,6 +178,10 @@ html[data-app=customer] #restBar{position:sticky;top:0;z-index:5;background:var(
 @media(max-width:900px){.aichat{grid-template-columns:1fr}.aihist,.aimain,.airecs,.aicomp{grid-column:1;grid-row:auto}.aimain{height:min(440px,66vh)}.aihist{height:auto;max-height:240px}.airecs .air{flex:0 0 78%}.acb{display:none}}
 .grpbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.grpbar::-webkit-scrollbar{display:none}.grpbar .chip{white-space:nowrap;flex:0 0 auto}.grpbar .chip.on{background:var(--red);color:#fff;border-color:var(--red)}.grph{font-size:17px;margin:18px 0 8px;display:flex;align-items:center;gap:6px}.grph small{color:var(--mut);font-weight:500;font-size:13px}
 .air{cursor:pointer}
+.grptop:empty{display:none}.grpt{font-size:18px;margin:0 0 8px}.grptop .grpbar{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;overflow:visible;padding:0 0 14px}
+.grpc{display:flex;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:600;text-align:left;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;min-height:52px}.grpc .gic{font-size:22px}.grpc small{margin-left:auto;color:var(--mut);font-weight:500}.grpc:hover{border-color:var(--red)}.grpc.on{background:var(--red);color:#fff;border-color:var(--red)}.grpc.on small{color:#fff}.grpc:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grpask{padding:12px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+@media(max-width:600px){.grptop .grpbar{grid-template-columns:repeat(2,1fr)}.grpc{font-size:13px;padding:8px 10px}}
 </style>
 <link rel="icon" href="icon-192.png">
 </head>
@@ -196,6 +200,7 @@ html[data-app=customer] #restBar{position:sticky;top:0;z-index:5;background:var(
 <section id="v-order">
 
   <div id="homeTop" class="homeonly">
+   <div id="grpTop" class="grptop"></div>
    <section id="aiChat" class="aichat" aria-labelledby="aiTitle">
     <aside class="aip aihist" aria-labelledby="aiHistH"><h3 id="aiHistH"></h3><div id="aiHist"></div></aside>
     <div class="aip aimain"><div class="aitop"><span class="aiav" aria-hidden="true">✨</span><div><b id="aiTitle">AI Agent AMGReach</b><small id="aiSubT"></small></div></div>
@@ -716,7 +721,7 @@ function shopGrp(k){if(GRPC[k])return GRPC[k];const its=M.filter(m=>m.r===k&&!m.
  for(const [g,,ks] of GRP){if(cafe&&!['coffee','sweet','healthy'].includes(g))continue;const n=its.filter(m=>ks.some(x=>{const re=kwRe(x);return re&&re.test(hay(m))})).length*(g==='coffee'&&!cafe?0.4:1);if(n>bs){bs=n;best=g}}
  return GRPC[k]=best}
 S.grp='';
-document.addEventListener('click',e=>{const b=e.target.closest('[data-grp]');if(!b)return;S.grp=b.dataset.grp===S.grp?'':b.dataset.grp;render()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-grp]');if(!b)return;S.grp=b.dataset.grp===S.grp?'':b.dataset.grp;render();if(S.grp){const sh=document.getElementById('shops');if(sh)sh.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}});
 const homeBase=()=>{const AS=S.areas,local=Object.keys(R).filter(k=>AS.includes(ZONE[k]));return {local,base:local.length?local:[...new Set(AS.flatMap(a=>SERVE[a]||[]))]}};
 function homeRender(){const li=L(),home=S.rest==='all',AS=S.areas;document.body.classList.toggle('home',home);
  const {local,base}=homeBase();setH('locLine',locLine());
@@ -735,8 +740,13 @@ function homeRender(){const li=L(),home=S.rest==='all',AS=S.areas;document.body.
  if(aiOn()){hit=hit.filter(k=>(S.q.length||S.maxP?M.some(m=>m.r===k&&aiItem(m))||(S.q.length&&!S.maxP&&S.q.every(w=>norm(R[k].n[0]+' '+R[k].n[1]).includes(w))):true)&&(!S.free||DL(k).some(d=>d.k==='free'))&&(!S.deal||DL(k).length||M.some(m=>m.of&&m.r===k)))}
  const card=k=>{const ms=S.kws.length||S.q.length||S.maxP?M.filter(m=>m.r===k&&aiItem(m)):[];const ds=DL(k),mk=S.kws.filter(w=>cls(k).includes(w));
   return `<button class="shopc" data-rest="${k}"><span class="sdot" style="background:${R[k].c}"></span><span class="sb"><b>${esc(R[k].n[li])}${(()=>{const r=shopRating(k);return r?` <span class="rstar" style="font-size:13px">${esc(rFmt(r))}</span>`:''})()}</b><small>${esc(R[k].a[li])}${shopKm(k)!=null?` <span class="dist">· ${(shopKm(k)).toFixed(1).replace('.',li?',':'.')} ${li?'χλμ':'km'}</span>`:''}</small><small>${esc(t('minL',eur(MIN[k])))}${ds.map(d=>' · '+esc((d.k==='pct'?t('wPct',d.v):t('wFree'))+(d.over>0?' '+tt('over','άνω των')+' '+eur(d.over):''))).join('')}</small>${mk.length||ms.length?`<small class="kwm">${esc([...mk.map(kwLabel)].join(' · '))}${ms.length?(mk.length?' · ':'')+ms.length+' '+esc(ms.length===1?tt('item','προϊόν'):tt('items','προϊόντα')):''}${ms.length&&(S.q.length||S.maxP)?' · '+esc(ms.slice(0,2).map(m=>m.n[li]+' '+eur(m.p)).join(', ')):''}</small>`:''}</span><span class="go">→</span></button>`};
- const gl=g=>(GRP.find(x=>x[0]===g)||[])[1][li?1:0],gi=g=>(GRP.find(x=>x[0]===g)||[])[3]||'';const byG={};for(const k of hit)(byG[shopGrp(k)]=byG[shopGrp(k)]||[]).push(k);const gs=GRP.map(x=>x[0]).filter(g=>byG[g]);if(S.grp&&!byG[S.grp])S.grp='';
- setH('shops',`<h2>${esc(S.kws.length||S.q.length?[...S.kws.map(kwLabel),...S.q.map(w=>'«'+w+'»')].join(', '):tt('Shops','Καταστήματα'))} · ${esc(an)}</h2>${local.length?'':`<p class="desc">${esc(tt('No shops are based in this area yet; these deliver here.','Δεν υπάρχουν ακόμα καταστήματα με έδρα στην περιοχή· αυτά κάνουν διανομή εδώ.'))}</p>`}${gs.length>1?`<div class="grpbar" role="group" aria-label="${esc(tt('Categories','Κατηγορίες'))}"><button type="button" class="chip ${S.grp?'':'on'}" data-grp="" aria-pressed="${!S.grp}">${esc(tt('All','Όλα'))} · ${hit.length}</button>${gs.map(g=>`<button type="button" class="chip ${S.grp===g?'on':''}" data-grp="${g}" aria-pressed="${S.grp===g}">${gi(g)} ${esc(gl(g))} · ${byG[g].length}</button>`).join('')}</div>`:''}${hit.length?gs.filter(g=>!S.grp||g===S.grp).map(g=>`<h3 class="grph">${gi(g)} ${esc(gl(g))} <small>${byG[g].length}</small></h3>${byG[g].map(card).join('')}`).join(''):`<p class="empty">${esc(tt('No shops match your choice in this area.','Δεν υπάρχουν καταστήματα με αυτή την επιλογή στην περιοχή.'))}</p>`}`)}
+ const gl=g=>(GRP.find(x=>x[0]===g)||[])[1][li?1:0],gi=g=>(GRP.find(x=>x[0]===g)||[])[3]||'';
+ const allG={};for(const k of base)(allG[shopGrp(k)]=allG[shopGrp(k)]||[]).push(k);const byG={};for(const k of hit)(byG[shopGrp(k)]=byG[shopGrp(k)]||[]).push(k);
+ const chosen=!!(S.grp||S.kws.length||aiOn());if(S.grp&&!allG[S.grp])S.grp='';
+ setH('grpTop',`<h2 class="grpt">${esc(tt('Shops by category','Καταστήματα ανά κατηγορία'))} · ${esc(an)}</h2><div class="grpbar" role="group" aria-label="${esc(tt('Categories','Κατηγορίες'))}">${GRP.map(x=>x[0]).filter(g=>allG[g]).map(g=>`<button type="button" class="grpc ${S.grp===g?'on':''}" data-grp="${g}" aria-pressed="${S.grp===g}"><span class="gic" aria-hidden="true">${gi(g)}</span><span>${esc(gl(g))}</span><small>${allG[g].length}</small></button>`).join('')}</div>`);
+ const gs=GRP.map(x=>x[0]).filter(g=>byG[g]&&(!S.grp||g===S.grp));
+ setH('shops',!chosen?`<p class="desc grpask">${esc(tt('Choose a category above to see the shops.','Επιλέξτε κατηγορία παραπάνω για να δείτε τα καταστήματα.'))}</p>`:`<div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><h2 style="margin:0">${S.grp?gi(S.grp)+' '+esc(gl(S.grp)):esc([...S.kws.map(kwLabel),...S.q.map(w=>'«'+w+'»')].join(', ')||tt('Shops','Καταστήματα'))} · ${esc(an)}</h2>${S.grp?`<button type="button" class="chip" data-grp="${S.grp}">${esc(tt('Close','Κλείσιμο'))} ✕</button>`:''}</div>${local.length?'':`<p class="desc">${esc(tt('No shops are based in this area yet; these deliver here.','Δεν υπάρχουν ακόμα καταστήματα με έδρα στην περιοχή· αυτά κάνουν διανομή εδώ.'))}</p>`}${gs.length?gs.map(g=>`${S.grp?'':`<h3 class="grph">${gi(g)} ${esc(gl(g))} <small>${byG[g].length}</small></h3>`}${byG[g].map(card).join('')}`).join(''):`<p class="empty">${esc(tt('No shops match your choice in this area.','Δεν υπάρχουν καταστήματα με αυτή την επιλογή στην περιοχή.'))}</p>`}`)}
+
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dd],[data-ddclr],[data-ddok],[data-cp],[data-cn],[data-dot]');
  if(!b){if(!e.target.closest('.dd')&&(ddOpen.ddA||ddOpen.ddK)){ddOpen.ddA=ddOpen.ddK=false;render()}return}
