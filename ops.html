@@ -149,6 +149,19 @@ html[data-app=customer] #restBar{position:sticky;top:0;z-index:5;background:var(
 .locl:not(:empty){display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:14px}.locl b{font-weight:700}.locl .chip{min-height:36px}.dist{color:var(--mut)}
 .pfh{font-size:15px;margin:16px 0 6px;padding-top:12px;border-top:1px solid var(--line)}.pfk{grid-template-columns:repeat(3,1fr)!important;gap:6px}.pfk .kpi{padding:8px}.pfk .big{font-size:20px}.pfkw{display:flex;flex-wrap:wrap;gap:6px}.pfc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer;min-height:36px}.pfc input{margin:0}.pfo{border:1px solid var(--line);border-radius:12px;padding:10px;margin:6px 0}.aitags{display:flex;gap:6px;flex-wrap:wrap}.aitag{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--card);border:1px solid var(--line)}
 .tmg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:8px 0}.tmg label{display:flex;flex-direction:column;font-size:13px;gap:4px}
+.aichat{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:0;border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;margin:0 0 14px;height:min(560px,78vh)}
+.aip{min-width:0;display:flex;flex-direction:column;overflow:hidden}.aip h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0;padding:12px 14px 6px}
+.aihist{border-right:1px solid var(--line);background:var(--bg)}.aihist>div,.airecs>div{overflow-y:auto;padding:0 10px 12px;flex:1}
+.airecs{border-left:1px solid var(--line);background:var(--bg)}
+.aih{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-radius:10px;padding:8px;margin:2px 0;cursor:pointer;color:inherit}.aih:hover,.aih:focus-visible{background:var(--card)}.aih b{display:block;font-size:14px}.aih small{color:var(--mut);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aitop{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}.aitop small{display:block;color:var(--mut);font-size:12px}.aiav{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;flex:0 0 auto}
+.aimain{background:var(--card)}.aimsgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.aim{max-width:88%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.45}.aim.ai{background:var(--bg);border-top-left-radius:4px;align-self:flex-start}.aim.me{background:var(--red);color:#fff;border-top-right-radius:4px;align-self:flex-end}
+.aim .aitags{margin-top:6px}.aimain .aisug{display:flex;gap:6px;overflow-x:auto;padding:0 16px 8px;scrollbar-width:none;flex-wrap:nowrap}.aimain .aisug::-webkit-scrollbar{display:none}.aimain .aisug button{white-space:nowrap;flex:0 0 auto;font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:999px;padding:7px 12px;cursor:pointer;min-height:36px}
+.aimain .aiin{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}.aimain .aiin input{flex:1;min-width:0;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;min-height:46px}
+.air{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin:6px 0}.air img{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:0 0 auto}.air .rt{flex:1;min-width:0}.air .rt b{display:block;font-size:14px;line-height:1.25}.air .rt small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.air button.add{min-height:36px;padding:6px 10px;font-size:13px}.air.shop{cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:900px){.aichat{grid-template-columns:1fr;height:auto}.aimain{order:1;height:min(460px,70vh)}.airecs{order:2;border-left:0;border-top:1px solid var(--line)}.airecs>div{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}.airecs .air{flex:0 0 250px;margin:0}.aihist{order:3;border-right:0;border-top:1px solid var(--line);max-height:220px}}
 </style>
 <link rel="icon" href="icon-192.png">
 </head>
@@ -167,7 +180,14 @@ html[data-app=customer] #restBar{position:sticky;top:0;z-index:5;background:var(
 <section id="v-order">
 
   <div id="homeTop" class="homeonly">
-   <form id="aiBox" class="aibox" role="search" novalidate><label for="aiQ" class="ail"><span aria-hidden="true">✨</span> <span id="aiL"></span></label><div class="aiin"><input id="aiQ" type="search" autocomplete="off" enterkeyhint="search"><button class="btn" id="aiGo" type="submit"></button></div><div class="aisug" id="aiSug"></div><div id="aiSay" role="status" aria-live="polite"></div></form>
+   <section id="aiChat" class="aichat" aria-labelledby="aiTitle">
+    <aside class="aip aihist" aria-labelledby="aiHistH"><h3 id="aiHistH"></h3><div id="aiHist"></div></aside>
+    <div class="aip aimain"><div class="aitop"><span class="aiav" aria-hidden="true">✨</span><div><b id="aiTitle">AI Agent AMGReach</b><small id="aiSubT"></small></div></div>
+     <div class="aimsgs" id="aiMsgs" role="log" aria-live="polite"></div>
+     <div class="aisug" id="aiSug"></div>
+     <form id="aiBox" class="aiin" role="search" novalidate><label for="aiQ" class="sr" id="aiL"></label><input id="aiQ" type="text" autocomplete="off" enterkeyhint="send"><button class="btn" id="aiGo" type="submit"></button></form></div>
+    <aside class="aip airecs" aria-labelledby="aiRecH"><h3 id="aiRecH"></h3><div id="aiRecs"></div></aside>
+   </section>
    <div id="locLine" class="locl" role="status" aria-live="polite"></div><div class="filters" id="filters"></div>
    <p class="desc" id="homeAsk" data-i="areaAsk"></p>
    <div id="homeMain" hidden>
@@ -606,17 +626,44 @@ const termOK=m=>!S.q.length||S.q.every(w=>hay(m).includes(w)||norm(R[m.r].n[0]+'
 const priceOK=m=>!S.maxP||m.p<=S.maxP;
 const aiItem=m=>!m.so&&termOK(m)&&priceOK(m)&&(!S.kws.length||kwTest(m));
 const aiOn=()=>!!(S.q.length||S.maxP||S.free||S.deal);
-function aiRun(txt){const r=aiParse(txt);if(r.areas.length){S.areas=r.areas;try{localStorage.setItem('amg-area-manual','1')}catch(e){}}else if(!S.areas.length)S.areas=Object.keys(SERVE);S.area=S.areas[0]||'';S.kws=r.kws;S.q=r.q;S.maxP=r.maxP;S.free=r.free;S.deal=r.deal;S.rest='all';S.menuAll=false;saveAreas();
+S.aiMsgs=[];S.aiGreetKey='';
+const partOfDay=()=>{const h=new Date().getHours();return h<11?'m':h<16?'n':h<21?'e':'l'};
+const DAYKW={m:['coffee','brunch','pastry','sandwich'],n:['souvlaki','salad','pasta','cooked','sandwich'],e:['pizza','burger','sushi','souvlaki','pasta'],l:['pizza','burger','souvlaki','sweet']};
+function aiPush(who,html){S.aiMsgs.push({who,html});if(S.aiMsgs.length>40)S.aiMsgs.splice(0,S.aiMsgs.length-40)}
+function aiGreet(){const u=me(),li=L(),pod=partOfDay(),A=S.areas;const key=(u?u.id:'-')+'|'+A.join(',')+'|'+pod+'|'+li;if(S.aiMsgs.some(m=>m.who==='me')||S.aiGreetKey===key)return;S.aiGreetKey=key;S.aiMsgs=[];
+ const hi={m:tt('Good morning','Καλημέρα'),n:tt('Hello','Γεια σας'),e:tt('Good evening','Καλησπέρα'),l:tt('Good evening','Καλησπέρα')}[pod]+(u&&u.type!=='guest'?', '+esc(u.first):'')+'!';
+ const P=u?profOf(u.id):null;let lines=[hi];
+ if(A.length)lines.push(`📍 ${tt('I will suggest shops in ','Σας προτείνω καταστήματα στην περιοχή ')}<b>${esc(A.map(aName).join(', '))}</b>.`);
+ if(P&&P.n){const fs=P.shops[0]&&R[P.shops[0][0]];const fk=P.kws[0];lines.push(tt('From your orders: ','Από τις παραγγελίες σας: ')+(fs?`<b>${esc(fs.n[li])}</b>`:'')+(fk?(fs?' · ':'')+esc(kwLabel(fk[0])):'')+'. '+tt('Your usual, or something new?','Τα συνηθισμένα ή κάτι καινούργιο;'))}
+ else lines.push({m:tt('For the morning I suggest coffee and breakfast.','Για το πρωί σας προτείνω καφέ και πρωινό.'),n:tt('For lunch: souvlaki, salads or home cooking.','Για μεσημέρι: σουβλάκια, σαλάτες ή μαγειρευτά.'),e:tt('For tonight: pizza, burgers or sushi.','Για απόψε: πίτσα, burgers ή sushi.'),l:tt('Late cravings: pizza, souvlaki or something sweet.','Για αργά: πίτσα, σουβλάκια ή κάτι γλυκό.')}[pod]);
+ const deals=homeBase().base.filter(k=>DL(k).length).slice(0,2);if(deals.length)lines.push('🏷 '+tt('Offers now: ','Προσφορές τώρα: ')+deals.map(k=>`<b>${esc(R[k].n[li])}</b> ${esc(dTxt(DL(k)[0]).join(' '))}`).join(' · '));
+ aiPush('ai',lines.join('<br>'))}
+function aiRun(txt){const r=aiParse(txt);aiPush('me',esc(txt));if(r.areas.length){S.areas=r.areas;try{localStorage.setItem('amg-area-manual','1')}catch(e){}}else if(!S.areas.length)S.areas=Object.keys(SERVE);S.area=S.areas[0]||'';S.kws=r.kws;S.q=r.q;S.maxP=r.maxP;S.free=r.free;S.deal=r.deal;S.rest='all';S.menuAll=false;saveAreas();
  const tags=[...S.areas.map(a=>'📍 '+aName(a)),...S.kws.map(k=>'🍽 '+kwLabel(k)),...S.q.map(w=>'🔎 '+w),...(S.maxP?['💶 ≤ '+eur(S.maxP)]:[]),...(S.free?['🛵 '+tt('Free delivery','Δωρεάν μεταφορικά')]:[]),...(S.deal?['🏷 '+tt('Offers','Προσφορές')]:[])];
- S.aiTags=tags;render();const n=document.querySelectorAll('#shops .shopc').length;
- S.aiSay=n?tt(`I found ${n} shop${n>1?'s':''} for you.`,`Βρήκα ${n} ${n>1?'καταστήματα':'κατάστημα'} για εσάς.`):tt('Nothing matches all of that. Try fewer words or another area.','Δεν βρήκα κάτι που να ταιριάζει σε όλα. Δοκιμάστε λιγότερες λέξεις ή άλλη περιοχή.');aiSayDraw();
- const sh=$('shops');if(sh&&n)sh.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
-function aiSayDraw(){if(!S.aiSay){setH('aiSay','');return}setH('aiSay',`<b>AI Agent:</b> ${esc(S.aiSay)}${S.aiTags&&S.aiTags.length?`<div class="aitags">${S.aiTags.map(x=>`<span class="aitag">${esc(x)}</span>`).join('')}</div>`:''}<div style="margin-top:8px"><button type="button" class="chip" id="aiClr">${esc(tt('Clear search','Καθαρισμός αναζήτησης'))}</button></div>`)}
-function aiSugs(){const A=S.areas.length?S.areas:Object.keys(SERVE),li=L();const pick=(a,i)=>a[i%a.length];const an=a=>li?({'Νέα Ερυθραία':'στη Νέα Ερυθραία','Νέα Κηφισιά':'στη Νέα Κηφισιά','Κηφισιά':'στην Κηφισιά','Εκάλη':'στην Εκάλη'})[a]:'in '+AREAN[a];
- const base=[...new Set(A.flatMap(a=>SERVE[a]||[]))];const top=KWS.map(([k,en,el])=>[k,li?el:en,base.filter(r=>cls(r).includes(k)).length]).filter(x=>x[2]>2).sort((a,b)=>b[2]-a[2]);
- const out=[];top.slice(0,4).forEach(([k,lab],i)=>out.push(lab.split(' / ')[0]+' '+an(pick(A,i))));
- out.push(li?'Σουβλάκια κάτω από 10 €':'Souvlaki under €10');out.push(li?'Πίτσα με δωρεάν μεταφορικά':'Pizza with free delivery');out.push(li?'Γλυκά σε προσφορά':'Desserts on offer');out.push('Freddo espresso');out.push(li?'Club sandwich':'Club sandwich');
- return [...new Set(out)].slice(0,8)}
+ render();const n=document.querySelectorAll('#shops .shopc').length,recs=aiRecItems().slice(0,3),li=L();
+ aiPush('ai',(n?tt(`I found ${n} shop${n>1?'s':''}. `,`Βρήκα ${n} ${n>1?'καταστήματα':'κατάστημα'}. `)+(recs.length?tt('My top picks: ','Οι κορυφαίες μου προτάσεις: ')+recs.map(m=>`<b>${esc(m.n[li])}</b> (${esc(R[m.r].n[li])}, ${eur(m.p)})`).join(', ')+'. '+tt('More in the suggestions.','Περισσότερες στις προτάσεις.'):tt('The list is below.','Η λίστα είναι παρακάτω.')):tt('Nothing matches all of that. Try fewer words or another area.','Δεν βρήκα κάτι που να ταιριάζει σε όλα. Δοκιμάστε λιγότερες λέξεις ή άλλη περιοχή.'))+`<div class="aitags">${tags.map(x=>`<span class="aitag">${esc(x)}</span>`).join('')}</div>`);
+ aiDraw()}
+function aiRecItems(){const base=homeBase().base,u=me(),P=u?profOf(u.id):null;let ks=S.kws.length?S.kws:[];const conv=S.kws.length||S.q.length||S.maxP;
+ if(!conv){ks=P&&P.kws.length?P.kws.slice(0,3).map(x=>x[0]):(u&&u.prefKws&&u.prefKws.length?u.prefKws:DAYKW[partOfDay()])}
+ const favs=P?P.shops.map(x=>x[0]):[];const ok=m=>!m.so&&!m.of&&base.includes(m.r)&&(conv?aiItem(m):ks.some(k=>{const re=kwRe(k);return re&&re.test(hay(m))}));
+ const c=M.filter(ok);const score=m=>(m.img?3:0)+(favs.includes(m.r)?4:0)+(DL(m.r).length?2:0)+(shopKm(m.r)!=null?Math.max(0,3-shopKm(m.r)):0)+(m.p<12?1:0);
+ const seen=new Set(),out=[];for(const m of c.sort((a,b)=>score(b)-score(a))){if(seen.has(m.r))continue;seen.add(m.r);out.push(m);if(out.length>=8)break}return out}
+function aiDraw(){const li=L(),u=me();aiGreet();
+ $('aiL').textContent=tt('Message the AI Agent','Μήνυμα στον AI Agent');$('aiQ').placeholder=tt('e.g. pizza under €12, or sushi in Kifisia','π.χ. πίτσα έως 12 €, ή sushi στην Κηφισιά');$('aiGo').textContent=tt('Send','Αποστολή');$('aiSubT').textContent=tt('Suggestions from your area, your orders and the time of day','Προτάσεις από την περιοχή, τις παραγγελίες σας και την ώρα');
+ $('aiHistH').textContent=tt('Previous orders','Προηγούμενες παραγγελίες');$('aiRecH').textContent=S.kws.length||S.q.length?tt('Suggestions for this chat','Προτάσεις για τη συζήτηση'):tt('Suggested for you','Προτείνουμε για εσάς');
+ const mh=S.aiMsgs.map(m=>`<div class="aim ${m.who}">${m.html}</div>`).join('');const box=$('aiMsgs');if(box._h!==mh){box._h=mh;box.innerHTML=mh;box.scrollTop=box.scrollHeight}
+ setH('aiSug',aiSugs().map(x=>`<button type="button" data-aisug="${esc(x)}">${esc(x)}</button>`).join(''));
+ const P=u&&u.type!=='guest'?profOf(u.id):null;
+ setH('aiHist',P&&P.n?P.os.slice(0,12).map(o=>`<button type="button" class="aih" data-reorder="${o.bid}" title="${esc(tt('Order again','Ξανά η ίδια παραγγελία'))}"><b>${esc(R[o.r]?R[o.r].n[li]:o.rest)}</b><small>${new Date(o.t).toLocaleDateString(li?'el-GR':'en-GB',{day:'2-digit',month:'short'})} · ${eur(o.sum)} · ↻ ${esc(tt('again','ξανά'))}</small><small>${esc(o.lines?o.lines.map(l=>l.q+'× '+(l.n?l.n[li]:'')).join(', '):o.items)}</small></button>`).join(''):`<p class="desc" style="padding:4px 4px 0">${u?tt('Your orders will appear here.','Εδώ θα εμφανίζονται οι παραγγελίες σας.'):tt('Log in to see your previous orders and order again in one tap.','Συνδεθείτε για να βλέπετε τις προηγούμενες παραγγελίες σας και να τις ξαναπαραγγέλνετε με ένα πάτημα.')}</p>${u?'':`<button type="button" class="chip" style="margin:8px 4px" onclick="document.getElementById('acct').click()">${esc(tt('Log in','Σύνδεση'))}</button>`}`);
+ const rs=aiRecItems();setH('aiRecs',rs.length?rs.map(m=>`<div class="air">${m.img?`<img src="${esc(m.img)}" alt="">`:''}<div class="rt"><b>${esc(m.n[li])}</b><small>${esc(R[m.r].n[li])}${shopKm(m.r)!=null?' · '+shopKm(m.r).toFixed(1)+' '+(li?'χλμ':'km'):''}</small><small>${eur(m.p)}${DL(m.r)[0]?' · 🏷 '+esc(dTxt(DL(m.r)[0])[0]):''}</small></div><button class="add" data-add="${m.id}" aria-label="${esc(t('add')+' '+m.n[li])}">+</button></div>`).join(''):`<p class="desc">${esc(tt('Choose an area to see suggestions.','Επιλέξτε περιοχή για να δείτε προτάσεις.'))}</p>`);
+ rs.slice(0,8).forEach(m=>loadPack(m.r))}
+function aiSayDraw(){aiDraw()}
+function aiSugs(){const li=L(),u=me(),P=u?profOf(u.id):null,pod=partOfDay(),out=[];
+ if(P&&P.n&&P.shops[0]&&R[P.shops[0][0]])out.push(tt('My usual from ','Τα συνηθισμένα από ')+R[P.shops[0][0]].n[li]);
+ for(const k of (S.kws.length?[]:DAYKW[pod]).slice(0,3))out.push(kwLabel(k).split(' / ')[0]+(li?' κοντά μου':' near me'));
+ if(S.kws.length){out.push(tt('Cheaper, under €10','Πιο οικονομικά, έως 10 €'));out.push(tt('With free delivery','Με δωρεάν μεταφορικά'));out.push(tt('Something else','Κάτι άλλο'))}
+ out.push(tt('Offers today','Προσφορές σήμερα'));out.push(tt('Something sweet','Κάτι γλυκό'));if(!S.kws.length)out.push('Freddo espresso');
+ return [...new Set(out)].slice(0,7)}
 // ================= customer location: suggest the area around the customer; they can change it =================
 S.me=null;S.locSt='';S.locArea='';
 const locManual=()=>{try{return localStorage.getItem('amg-area-manual')==='1'}catch(e){return false}};
@@ -640,7 +687,7 @@ function homeRender(){const li=L(),home=S.rest==='all',AS=S.areas;document.body.
  const aOpts=Object.keys(SERVE).map(a=>[a,aName(a),Object.keys(R).filter(k=>ZONE[k]===a).length]);
  const kOpts=AS.length?KWS.map(([k,en,el])=>[k,li?el:en,base.filter(r=>cls(r).includes(k)).length]).filter(o=>o[2]>0):[];
  S.kws=S.kws.filter(k=>kOpts.some(o=>o[0]===k));
- {$('aiL').textContent=tt('Ask the AI Agent what you would like','Πείτε στον AI Agent τι θέλετε');$('aiQ').placeholder=tt('e.g. souvlaki in Nea Erythraia under €10','π.χ. σουβλάκια στη Νέα Ερυθραία κάτω από 10 €');$('aiGo').textContent=tt('Search','Αναζήτηση');setH('aiSug',aiSugs().map(x=>`<button type="button" data-aisug="${esc(x)}">${esc(x)}</button>`).join(''));aiSayDraw()}
+ aiDraw();
  setH('filters',ddHtml('ddA',tt('Area','Περιοχή'),aOpts,AS,tt('Choose area','Επιλέξτε περιοχή'))+ddHtml('ddK',tt('What would you like?','Τι θέλετε;'),kOpts,S.kws,tt('Everything','Όλα')));
  $('homeAsk').hidden=AS.length>0;$('homeMain').hidden=!AS.length;if(!AS.length)return;
  const an=AS.map(aName).join(', ');
@@ -661,8 +708,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dd],[data-
  else if(d.cp)carGo(+d.cp,carIdx(+d.cp)-1);else if(d.cn)carGo(+d.cn,carIdx(+d.cn)+1);
  else if(d.dot){const [n,i]=d.dot.split('|');carGo(+n,+i)}});
 document.addEventListener('change',e=>{const v=e.target.dataset&&e.target.dataset.ddv;if(!v)return;const [id,val]=v.split('|'),arr=id==='ddA'?S.areas:S.kws,i=arr.indexOf(val);if(e.target.checked&&i<0)arr.push(val);if(!e.target.checked&&i>=0)arr.splice(i,1);if(id==='ddA'){try{localStorage.setItem('amg-area-manual','1')}catch(e){}S.area=S.areas[0]||'';if(S.co&&!S.co.addr&&S.area)S.co.area=S.area}saveAreas();render()});
-document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='aiBox')return;e.preventDefault();const q=document.getElementById('aiQ'),v=q.value.trim();if(v)aiRun(v);else q.focus()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-aisug]');if(b){$('aiQ').value=b.dataset.aisug;aiRun(b.dataset.aisug);return}if(e.target.id==='aiClr'){S.q=[];S.maxP=0;S.free=false;S.deal=false;S.kws=[];S.aiSay='';S.aiTags=[];$('aiQ').value='';render();$('aiQ').focus()}});
+document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='aiBox')return;e.preventDefault();const q=document.getElementById('aiQ'),v=q.value.trim();if(v){q.value='';aiRun(v)}else q.focus()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-aisug]');if(b){const v=b.dataset.aisug,u=me(),P=u?profOf(u.id):null;if(/^(Τα συνηθισμένα|My usual)/.test(v)&&P&&P.os[0]){aiPush('me',esc(v));aiPush('ai',tt('Here is the menu; tap ↻ next to a previous order to order it again.','Ορίστε το μενού· πατήστε ↻ σε μια προηγούμενη παραγγελία για να την ξαναπαραγγείλετε.'));S.rest=P.shops[0][0];render();return}if(/^(Κάτι άλλο|Something else)/.test(v)){aiPush('me',esc(v));S.kws=[];S.q=[];S.maxP=0;S.free=false;S.deal=false;aiPush('ai',tt('Sure. What are you in the mood for? Here are some ideas:','Βεβαίως. Τι διάθεση έχετε; Μερικές ιδέες:'));render();return}let q=v;if(/(Πιο οικονομικά|Cheaper)/.test(v))q=[...S.kws.map(kwLabel),'κάτω από 10 €'].join(' ');else if(/(Με δωρεάν μεταφορικά|With free delivery)/.test(v))q=[...S.kws.map(kwLabel),'δωρεάν μεταφορικά'].join(' ');else q=v.replace(/ κοντά μου| near me/,'');aiRun(q);return}});
 function saveAreas(){try{localStorage.setItem('amg-areas',JSON.stringify(S.areas))}catch(e){}}
 /* AMGReach accounts (demo). Passwords are salted SHA-256 hashes; codes go to a demo outbox instead of real SMS/email. A live service does this on a server. */
 const AUTH={
