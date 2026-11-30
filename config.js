@@ -18,5 +18,13 @@
 window.AMG_CONFIG = {
   googleClientId: '478040512098-834lksc0q04gv847rdnp96dvcod816jt.apps.googleusercontent.com',
   mapsApiKey: '',
-  firebase: null
+  firebase: {
+    apiKey: "AIzaSyCZQBKzZm9JEaHA5w0Fe7DhvbgDBv-e0IY",
+    authDomain: "amgreach.firebaseapp.com",
+    projectId: "amgreach",
+    storageBucket: "amgreach.firebasestorage.app",
+    messagingSenderId: "503682492578",
+    appId: "1:503682492578:web:419dc39c8d9b5230258ffb",
+    measurementId: "G-XKCLV9M97D"
+  }
 };
