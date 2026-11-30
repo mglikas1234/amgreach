@@ -31,7 +31,7 @@ jobs:
       - name: Show the build error
         if: failure()
         shell: bash
-        run: grep -E "error|wrong|Could not|FAILURE|> |Exception" android/build.log | head -30 | while IFS= read -r l; do echo "::error::$l"; done
+        run: grep -v "> Task" android/build.log | grep -v "^[[:space:]]*at " | tail -45 | while IFS= read -r l; do [ -n "$l" ] && echo "::error::$l"; done; true
       - name: Name the file
         run: cp android/app/build/outputs/apk/debug/app-debug.apk AMGReach.apk
       - uses: actions/upload-artifact@v4
