@@ -1,0 +1,87 @@
+rules_version = '2';
+// AMGReach: who may read and change what. Paste into Firebase console > Firestore Database > Rules.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    // Administrators: a verified email that has a document in amg_admins (added by hand in the console).
+    function isAdmin() { return signed() && request.auth.token.email_verified == true
+      && exists(/databases/$(db)/documents/amg_admins/$(request.auth.token.email.lower())); }
+    function hasRole(r) { return signed() && exists(/databases/$(db)/documents/amg_roles/$(uid()))
+      && get(/databases/$(db)/documents/amg_roles/$(uid())).data.role == r; }
+    function myShop() { return get(/databases/$(db)/documents/amg_roles/$(uid())).data.shop; }
+    function activeCourier() { return hasRole('courier')
+      && get(/databases/$(db)/documents/amg_couriers/$('p_' + uid())).data.st == 'active'; }
+
+    match /amg_admins/{email} {
+      allow read: if signed() && request.auth.token.email.lower() == email;
+      allow write: if false;
+    }
+    match /amg_roles/{u} {
+      allow read: if isAdmin() || (signed() && uid() == u);
+      // customers and couriers register themselves; shop accounts are made only by an administrator
+      allow create: if (signed() && uid() == u && request.resource.data.role in ['customer', 'courier']) || isAdmin();
+      allow update, delete: if isAdmin();
+    }
+    match /amg_orders/{id} {
+      allow read: if isAdmin()
+        || (signed() && resource.data.uid == uid())
+        || (hasRole('store') && resource.data.shop == myShop())
+        || (activeCourier() && (resource.data.job == true || resource.data.cru == uid()));
+      allow create: if signed() && request.resource.data.uid == uid();
+      allow update: if isAdmin()
+        || (signed() && resource.data.uid == uid() && request.resource.data.uid == uid() && request.resource.data.shop == resource.data.shop)
+        || (hasRole('store') && resource.data.shop == myShop() && request.resource.data.shop == myShop() && request.resource.data.uid == resource.data.uid)
+        || (activeCourier() && (resource.data.cru == uid() || resource.data.job == true)
+            && request.resource.data.uid == resource.data.uid && request.resource.data.shop == resource.data.shop
+            && request.resource.data.cru in [uid(), null]);
+      allow delete: if isAdmin();
+    }
+    match /amg_couriers/{id} {
+      allow read: if signed();
+      allow create: if isAdmin() || (signed() && id == 'p_' + uid() && request.resource.data.fuid == uid() && request.resource.data.st == 'pending');
+      allow update: if isAdmin() || (signed() && id == 'p_' + uid() && request.resource.data.fuid == uid()
+        && (request.resource.data.st == resource.data.st || (resource.data.st == 'invited' && request.resource.data.st == 'active')));
+      allow delete: if isAdmin() || (signed() && id == 'p_' + uid());
+    }
+    match /amg_users/{id} {
+      allow read: if isAdmin() || (signed() && resource.data.fuid == uid());
+      allow create, update: if isAdmin() || (signed() && id == 'f_' + uid() && request.resource.data.fuid == uid());
+      allow delete: if isAdmin() || (signed() && resource.data.fuid == uid());
+    }
+    match /amg_pts/{id} {
+      allow read: if isAdmin() || (signed() && resource.data.fuid == uid());
+      allow create, update: if isAdmin() || (signed() && id == 'f_' + uid() && request.resource.data.fuid == uid());
+      allow delete: if isAdmin();
+    }
+    match /amg_inbox/{id} {
+      allow read: if isAdmin() || (signed() && resource.data.fuid == uid());
+      allow write: if isAdmin();
+    }
+    match /amg_ratings/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() || (signed() && request.resource.data.fuid == uid());
+      allow delete: if isAdmin();
+    }
+    // Shop settings everyone can read: the shop itself or an administrator may change them.
+    match /amg_terms/{id}  { allow read: if true; allow write: if isAdmin() || (hasRole('store') && id == myShop()); }
+    match /amg_bogo/{id}   { allow read: if true; allow write: if isAdmin() || (hasRole('store') && id == myShop()); }
+    match /amg_offers/{id} { allow read: if true; allow write: if isAdmin() || (hasRole('store') && id == myShop()); }
+    match /amg_shops/{id}  { allow read: if true; allow write: if isAdmin() || (hasRole('store') && id == myShop()); }
+    match /amg_cats/{id}   { allow read: if true; allow write: if isAdmin() || (hasRole('store') && id == myShop()); }
+    match /amg_menu/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() || (hasRole('store') && request.resource.data.shop == myShop() && (resource == null || resource.data.shop == myShop()));
+      allow delete: if isAdmin() || (hasRole('store') && resource.data.shop == myShop());
+    }
+    match /amg_media/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() || (hasRole('store') && request.resource.data.shop == myShop() && (resource == null || resource.data.shop == myShop()));
+      allow delete: if isAdmin() || (hasRole('store') && resource.data.shop == myShop());
+    }
+    match /amg_whole/{id} {
+      allow read: if id == 'loyalty' || isAdmin();
+      allow write: if isAdmin();
+    }
+  }
+}
