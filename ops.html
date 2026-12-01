@@ -677,7 +677,7 @@ function optShop(k){return {k:'shop',v:k}}
 function optDish(m){return {k:'dish',v:m.id}}
 function shopDishes(k,n,ex){const its=M.filter(m=>m.r===k&&!m.so&&!m.of&&!(ex||[]).includes(m.id));const sc=m=>(m.img?3:0)+(S.kws.length&&kwTest(m)?4:0)+(S.q.length&&termOK(m)?4:0)+(S.maxP&&m.p<=S.maxP?1:0);return its.sort((a,b)=>sc(b)-sc(a)).slice(0,n)}
 function grpOpts(){const base=aiBase(),c={};for(const k of base)c[shopGrp(k)]=(c[shopGrp(k)]||0)+1;return GRP.filter(g=>c[g[0]]).map(g=>({k:'grp',v:g[0],label:g[3]+' '+g[1][L()?1:0]}))}
-function aiGreet(){const u=me(),li=L(),pod=partOfDay(),A=S.areas;const key=(u?u.id:'-')+'|'+A.join(',')+'|'+pod+'|'+li;if(S.aiMsgs.some(m=>m.who==='me')||S.aiGreetKey===key)return;S.aiGreetKey=key;S.aiMsgs=[];
+function aiGreet(){const u=me(),li=L(),pod=partOfDay(),A=S.areas;const key=(u?u.id:'-')+'|'+A.join(',')+'|'+pod+'|'+li+'|'+bogoNear().length;if(S.aiMsgs.some(m=>m.who==='me')||S.aiGreetKey===key)return;S.aiGreetKey=key;S.aiMsgs=[];
  const hi={m:tt('Good morning','Καλημέρα'),n:tt('Hello','Γεια σας'),e:tt('Good evening','Καλησπέρα'),l:tt('Good evening','Καλησπέρα')}[pod]+(u&&u.type!=='guest'?', '+esc(u.first):'')+'!';
  const P=u?profOf(u.id):null;const lines=[hi];if(A.length)lines.push(`📍 ${tt('Shops near you in ','Καταστήματα κοντά σας στην περιοχή ')}<b>${esc(A.map(aName).join(', '))}</b>.`);
  const opts=[];
@@ -685,11 +685,14 @@ function aiGreet(){const u=me(),li=L(),pod=partOfDay(),A=S.areas;const key=(u?u.
  else lines.push(tt('What are you in the mood for? Pick a category, or I can suggest something.','Τι θα θέλατε; Διαλέξτε κατηγορία ή αφήστε με να σας προτείνω.'));
  const dk=DAYKW[pod];const gpod={m:'coffee',n:'souv',e:'pizza',l:'souv'}[pod];
  {const lu=loyMe();if(lu){const P=ptsOf(lu.id),C=loyCfg();if(P.bal>=C.step)lines.push(`⭐ ${tt(`You have <b>${P.bal} points</b>: ${eur(Math.floor(P.bal/C.step)*C.val)} off at checkout.`,`Έχετε <b>${P.bal} πόντους</b>: ${eur(Math.floor(P.bal/C.step)*C.val)} έκπτωση στο ταμείο.`)}`);opts.push({k:'pts',label:'⭐ '+tt('My points','Οι πόντοι μου')+' · '+P.bal})}}
+ {const bg=bogoNear();if(bg.length){lines.push(`🎁 ${tt(`Today: <b>${bg.length} ${bg.length===1?'dish':'dishes'} 1+1</b> near you, the second one is free.`,`Σήμερα: <b>${bg.length} ${bg.length===1?'πιάτο':'πιάτα'} 1+1</b> κοντά σας, το δεύτερο δωρεάν.`)}`);opts.unshift({k:'bogo',label:'🎁 '+tt('1+1 offers','Προσφορές 1+1')+' · '+bg.length})}}
  opts.push({k:'suggest',label:'✨ '+tt('Suggest something for me','Πρότεινέ μου εσύ')});opts.push({k:'deals',label:'🏷 '+tt('Offers today','Προσφορές σήμερα')});
  for(const g of grpOpts())opts.push(g);
  aiPush('ai',lines.join('<br>'),opts)}
 function aiSay(html,opts){aiPush('ai',html,opts);aiDraw();setTimeout(()=>{const b=$('aiMsgs');if(b)b.scrollTop=b.scrollHeight},30)}
+function bogoNear(){const base=aiBase(),b=loyState().b,out=[];for(const r of base)for(const x of ((b.bogo||{})[r]||[])){const m=item(x.id);if(m&&!m.so&&bogoOk(x)&&(!x.until||Date.now()<=x.until))out.push(m)}return out}
 function aiAct(o){const li=L();if(o.k==='pts'){auOpen('acct');return}
+ if(o.k==='bogo'){aiPush('me',esc('🎁 '+tt('1+1 offers','Προσφορές 1+1')));const bg=bogoNear().slice(0,8);aiSay(bg.length?tt('Buy one, get the second free. Tap a dish to add it:','Αγοράζετε ένα, το δεύτερο δωρεάν. Πατήστε ένα πιάτο για να το προσθέσετε:'):tt('No 1+1 offer near you right now.','Δεν υπάρχει προσφορά 1+1 κοντά σας αυτή τη στιγμή.'),[...bg.map(optDish),{k:'deals',label:'🏷 '+tt('Other offers','Άλλες προσφορές')},{k:'cats',label:'↩ '+tt('Categories','Κατηγορίες')}]);return}
  if(o.k==='grp'){const g=GRP.find(x=>x[0]===o.v);aiPush('me',esc(g[3]+' '+g[1][li?1:0]));S.grp=o.v;S.kws=[];S.q=[];S.maxP=0;render();const ks=aiBase().filter(k=>shopGrp(k)===o.v).slice(0,6);
   aiSay(tt('These are the nearest. Pick a shop, or let me pick dishes for you:','Αυτά είναι τα πιο κοντινά. Διαλέξτε κατάστημα ή να σας προτείνω πιάτα:'),[...ks.map(optShop),{k:'gdish',v:o.v,label:'🍽 '+tt('Show me dishes','Δείξε μου πιάτα')},{k:'cheap',v:o.v,label:'💶 '+tt('Cheaper','Πιο οικονομικά')},{k:'cats',label:'↩ '+tt('Other category','Άλλη κατηγορία')}]);return}
  if(o.k==='gdish'||o.k==='cheap'){aiPush('me',esc(o.k==='cheap'?tt('Cheaper','Πιο οικονομικά'):tt('Show me dishes','Δείξε μου πιάτα')));const ks=aiBase().filter(k=>shopGrp(k)===o.v);let ds=ks.flatMap(k=>shopDishes(k,2));if(o.k==='cheap')ds=ds.filter(m=>m.p<=9).sort((a,b)=>a.p-b.p);ds=ds.slice(0,6);
