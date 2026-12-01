@@ -17,12 +17,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
 /**
- * AMGReach customer app for Android.
+ * AMGReach apps for Android (customer, shop and courier; one project, three apps).
  * It opens the live AMGReach site, so every update published on GitHub reaches the app at once.
  * Links to Google Maps, phone calls and SMS open in the phone's own apps.
  */
 public class MainActivity extends AppCompatActivity {
-    static final String HOME = "https://mglikas1234.github.io/amgreach/";
+    static final String HOME = BuildConfig.HOME; // customer, shop or courier page, set per app in build.gradle
     private WebView web;
 
     /** Pages that stay inside the app: the AMGReach site and the Google services it needs (SMS check, maps). */
@@ -45,7 +45,7 @@ public class MainActivity extends AppCompatActivity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setGeolocationEnabled(true);
-        s.setUserAgentString(s.getUserAgentString() + " AMGReachApp/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " " + BuildConfig.UA);
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
