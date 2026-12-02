@@ -12548,7 +12548,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('trk').hidden)closeTrk()}
 const VEH={scooter:['Scooter','Μηχανάκι (scooter)'],moto:['Motorbike','Μοτοσυκλέτα'],ebike:['E-bike','Ηλεκτρικό ποδήλατο'],bike:['Bicycle','Ποδήλατο'],car:['Car','Αυτοκίνητο']};
 const PST={pending:['Awaiting AMGReach approval','Αναμονή έγκρισης AMGReach'],invited:['Invited, waiting for courier to accept','Πρόσκληση: αναμονή αποδοχής από τον διανομέα'],active:['Active','Ενεργός'],paused:['Paused','Σε παύση'],rejected:['Rejected','Απορρίφθηκε']};
 const SEEDP=[{pid:'p1',name:'Eleni',phone:'6900000001',veh:'scooter',plate:'ΚΗΦ-1001',area:'Νέα Ερυθραία',src:'amg',st:'active',consent:true,shift:true,sim:true,cid:'c1'},{pid:'p2',name:'Nikos',phone:'6900000002',veh:'scooter',plate:'ΚΗΦ-1002',area:'Νέα Κηφισιά',src:'amg',st:'active',consent:true,shift:true,sim:true,cid:'c2'}];
-bus.write(b=>{for(const p of SEEDP)if(!b.couriers[p.pid])b.couriers[p.pid]={...p,t:Date.now()}});
+if(!(window.AMGSync&&AMGSync.on))bus.write(b=>{for(const p of SEEDP)if(!b.couriers[p.pid])b.couriers[p.pid]={...p,t:Date.now()}}); /* demo couriers only off the live site */
 function simLoc(p){const c=S.cour.find(c=>c.id===p.cid),o=c&&c.o&&S.orders.find(x=>x.id===c.o);const base=AREA[p.area]||AREA['Νέα Ερυθραία'];
  if(o&&o.st==='road'){const f=GEO[item(o.items[0].id).r],to=o.to||AREA['Νέα Ερυθραία'],k=Math.min(1,(Date.now()-o.d0)/o.dur);return {lat:f[0]+(to[0]-f[0])*k,lng:f[1]+(to[1]-f[1])*k,t:Date.now(),src:'sim'}}
  if(o){const f=GEO[item(o.items[0].id).r];return {lat:f[0]+0.0004,lng:f[1]+0.0003,t:Date.now(),src:'sim'}}
