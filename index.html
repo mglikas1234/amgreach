@@ -630,7 +630,7 @@ const GEO={bo:[38.09117, 23.79708],cb:[38.07258, 23.81226],ev:[38.07226, 23.8136
 const AREA={'Νέα Ερυθραία':[38.1003,23.8158],'Νέα Κηφισιά':[38.0868,23.7965],'Κηφισιά':[38.0738,23.8113],'Εκάλη':[38.1095,23.8331]};
 const km=(a,b)=>{const R0=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,h=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R0*Math.asin(Math.sqrt(h))};
 const digits=p=>String(p||'').replace(/\D/g,'').replace(/^0030|^30(?=69|2)/,'');
-const appOnline=()=>Object.values(bus.read().couriers).filter(c=>c.st==='active'&&c.consent&&c.shift&&!c.sim&&Date.now()-(c.hb||0)<15000);
+const appOnline=()=>Object.values(bus.read().couriers).filter(c=>c.st==='active'&&c.consent&&c.shift&&!c.sim&&Date.now()-(c.hb||0)<90000);
 const APP=document.documentElement.dataset.app||'ops';
 const tt=(en,el)=>L()?el:en;
 const ZONE={bo:'Νέα Κηφισιά',cb:'Κηφισιά',ev:'Κηφισιά',fl:'Νέα Ερυθραία',gr:'Νέα Ερυθραία',lu:'Νέα Ερυθραία',mb:'Κηφισιά',pr:'Νέα Ερυθραία',th:'Νέα Ερυθραία',pp:'Νέα Ερυθραία',ts:'Νέα Κηφισιά',bs:'Νέα Κηφισιά',ko:'Νέα Κηφισιά'};
@@ -12177,7 +12177,7 @@ const storeOn=r=>{const x=(bus.read().shops||{})[r];return !!(x&&x.open!==false&
 function pay(o){o.st='sent';log('pay','auth',o.sum,o.id);log('kit','ticket',o.id,o.prep);if(o.bid&&storeOn(item(o.items[0].id).r)){o.storeT=Date.now();log('kit','toStore',o.id);return}if(S.autoK)setTimeout(()=>accept(o),2500)}
 function accept(o){if(!o||o.st!=='sent')return;o.st='preparing';o.tr=Date.now()+o.prep*1000;log('kit','accepted',o.id,o.prep);if(o.bid)bus.write(b=>{const x=b.orders[o.bid];if(x&&x.k==='new'){x.k='cooking';x.kt=Date.now();x.auto=true}});assign(o);let extra=0;
  if(Math.random()<0.15){extra=3;setTimeout(()=>{o.tr+=3000;log('kit','late3',item(o.items[0].id).r,o.id)},o.prep*500)}setTimeout(()=>{if(!o.byStore)ready(o)},(o.prep+extra)*1000)}
-function assign(o){if(o.opt&&o.opt.pick){o.wait=false;return true}if(o.bid&&!o.noapp){if(o.ext)return true;if(appOnline().length){o.ext=true;o.via='piato';o.wait=false;o.extT=Date.now();log('disp','toApp',o.id);return true}o.noapp=true;bus.write(b=>{if(b.orders[o.bid])b.orders[o.bid].st='internal'})}
+function assign(o){if(o.opt&&o.opt.pick){o.wait=false;return true}if(o.bid&&!o.noapp){if(o.ext)return true;if(appOnline().length||SYNC()){/* live site: always a real courier from the courier app, never the demo fleet */o.ext=true;o.via='piato';o.wait=false;o.extT=Date.now();log('disp','toApp',o.id);return true}o.noapp=true;bus.write(b=>{if(b.orders[o.bid])b.orders[o.bid].st='internal'})}
  const r=item(o.items[0].id).r,own=R[r].own,c=own?S.cour.find(c=>c.k==='rest'&&c.r===r&&c.s==='idle'):S.cour.find(c=>c.k==='piato'&&c.s==='idle');
  if(c){c.s='busy';c.o=o.id;o.cr=own?{k:'rest',r}:{k:'piato',n:c.n};o.via=own?'rest':'piato';o.wait=false;own?log('disp','restRider',r,o.id):log('disp','assigned',o.cr,o.id)}
  else{const p=own?null:P.filter(p=>p.on).sort((a,b)=>a.fee-b.fee)[0];
