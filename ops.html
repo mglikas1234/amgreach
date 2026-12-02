@@ -12442,7 +12442,7 @@ const trkEta=o=>{const n=Date.now(),pick=o.opt&&o.opt.pick;let s;
  return Math.max(1,Math.ceil(s))};
 let TRK=null;
 function openTrk(id){TRK=+id;const o=S.orders.find(x=>x.id===TRK);if(!o)return;const li=L(),r=item(o.items[0].id).r,pick=o.opt&&o.opt.pick,dst=encodeURIComponent((o.opt&&o.opt.addr)||'Νέα Ερυθραία');
- $('trkBody').innerHTML=`<p class="desc" style="margin:4px 0 12px">#${o.id} · ${esc(R[r].n[li])}</p>${o.pin?`<p class="pin">${esc(t('tPin'))} <b>${o.pin}</b></p>`:''}
+ $('trkBody').innerHTML=`<p class="desc" style="margin:4px 0 12px">#${o.id} · ${esc(R[r].n[li])}</p>
  <div class="trkEta"><div><small>${t('tEta')}</small><b id="trkMin"></b></div><div><small>${t('tArr')}</small><b id="trkClock"></b></div></div>
  <div class="trkSteps" id="trkSteps"></div>
  ${pick?'':`<svg id="trkMap" viewBox="0 0 360 200" role="img" aria-label="${esc(t('tLive'))}"><rect width="360" height="200" rx="14" fill="var(--card)"/>
@@ -12472,7 +12472,7 @@ function liveStages(x,b){const c=x.courier&&b.couriers[x.courier],pick=!!x.pick,
   ...(pick?[[tt('Collected','Παραλήφθηκε'),x.st==='collected'?(x.ct||x.readyT):0,'']]:[
   [c?tt(`Courier: ${c.name}`,`Διανομέας: ${c.name}`):tt('Courier','Διανομέας'),x.at,x.at&&x.st==='accepted'?tt('On the way to the shop','Πηγαίνει στο κατάστημα')+(eta!=null?` · ~${eta}′`:''):(!x.at&&x.k!=='new'?tt('Looking for a courier…','Αναζήτηση διανομέα…'):'')],
   [tt('Picked up, on the way to you','Παρελήφθη, έρχεται σε εσάς'),x.pt,x.st==='picked'?(d!=null?`${d.toFixed(1)} km · ~${eta}′`:'')+(c&&c.phone?` · <a href="tel:${esc(c.phone)}">☎ ${esc(c.phone)}</a>`:''):''],
-  [tt('Delivered','Παραδόθηκε'),x.dt,x.st==='picked'&&x.pin?tt(`Your code for the courier: <b>${esc(x.pin)}</b>`,`Ο κωδικός σας για τον διανομέα: <b>${esc(x.pin)}</b>`):'']])];
+  [tt('Delivered','Παραδόθηκε'),x.dt,'']])];
  let cur=rows.findIndex(r=>!r[1]);if(cur<0)cur=rows.length;
  if(x.k==='rejected')return `<div class="lsrej">✗ ${tt('The shop could not take this order','Το κατάστημα δεν μπόρεσε να δεχτεί την παραγγελία')}${x.why?': '+esc(x.why):''}</div>`;
  return `<ol class="lstg">${rows.map((r,i)=>`<li class="${r[1]?'ok':''} ${i===cur?'cur':''}"><div class="lsrow"><span>${r[0].includes('<')?r[0]:esc(r[0])}</span><b>${hm(r[1])}</b></div>${r[2]&&(i===cur||i===cur-1)?`<div class="lsx">${r[2]}</div>`:''}</li>`).join('')}</ol>`}
