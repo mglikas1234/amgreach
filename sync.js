@@ -151,7 +151,7 @@
       try { if (user.emailVerified && user.email) { const a = await S.db.collection('amg_admins').doc(user.email.toLowerCase()).get(); if (a.exists) S.role = 'admin'; } } catch (e) {}
       if (!S.role) { try { const r = await S.db.collection('amg_roles').doc(user.uid).get(); if (r.exists) { const d = r.data(); S.role = d.role; S.shop = d.shop || null; } } catch (e) {} }
     }
-    S._roleKnown = true;
+    S._roleKnown = true; S.seq = (S.seq || 0) + 1;
     ev('amg-auth', { user: S.user, role: S.role, shop: S.shop });
     subscribe();
   }
@@ -168,7 +168,8 @@
   S.auth = async () => (await S.fb()).auth();
   /* Resolves with the role after the next sign-in change (or now, when nothing is pending). */
   S.nextRole = () => new Promise(ok => { const f = e => { document.removeEventListener('amg-auth', f); ok(e.detail.role); }; document.addEventListener('amg-auth', f); setTimeout(() => ok(S.role), 8000); });
-  S.nextReady = () => new Promise(ok => { const f = () => { document.removeEventListener('amg-sync', f); ok(); }; document.addEventListener('amg-sync', f); setTimeout(ok, 10000); });
+  // waits for the data of the NEXT sign-in (not for a load that was already running)
+  S.nextReady = () => new Promise(ok => { const seq = S.seq || 0; const f = () => { if ((S.seq || 0) > seq) { document.removeEventListener('amg-sync', f); ok(); } }; document.addEventListener('amg-sync', f); setTimeout(() => { document.removeEventListener('amg-sync', f); ok(); }, 12000); });
   S.setRole = async (role, extra) => { if (!S.user) return; try { await S.db.collection('amg_roles').doc(S.user.uid).set(Object.assign({ role, email: S.user.email || '' }, extra || {})); } catch (e) { console.warn('AMGSync role', e && e.code); } await whoAmI(S.user); };
   S.signOut = async () => { try { (await S.auth()).signOut(); } catch (e) {} };
   /* Admin: create a sign-in for a shop without signing the admin out (a second Firebase app does it). */
