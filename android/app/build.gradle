@@ -17,7 +17,7 @@ android {
             applicationId "gr.amgreach.customer"
             resValue 'string', 'app_name', 'ΚΑΙ'
             resValue 'color', 'bar', '#D93A24'
-            buildConfigField 'String', 'HOME', '"https://mglikas1234.github.io/amgreach/"'
+            buildConfigField 'String', 'HOME', '"https://mykai.food/"'
             buildConfigField 'String', 'UA', '"AMGReachApp/1.0"'
         }
         store {
@@ -25,7 +25,7 @@ android {
             applicationId "gr.amgreach.store"
             resValue 'string', 'app_name', 'ΚΑΙ Κατάστημα'
             resValue 'color', 'bar', '#2D4A3E'
-            buildConfigField 'String', 'HOME', '"https://mglikas1234.github.io/amgreach/store.html"'
+            buildConfigField 'String', 'HOME', '"https://mykai.food/store.html"'
             buildConfigField 'String', 'UA', '"AMGReachStore/1.0"'
         }
         courier {
@@ -33,7 +33,7 @@ android {
             applicationId "gr.amgreach.courier"
             resValue 'string', 'app_name', 'ΚΑΙ Διανομέας'
             resValue 'color', 'bar', '#1D1512'
-            buildConfigField 'String', 'HOME', '"https://mglikas1234.github.io/amgreach/courier.html"'
+            buildConfigField 'String', 'HOME', '"https://mykai.food/courier.html"'
             buildConfigField 'String', 'UA', '"AMGReachCourier/1.0"'
         }
         admin {
@@ -41,7 +41,7 @@ android {
             applicationId "gr.amgreach.admin"
             resValue 'string', 'app_name', 'ΚΑΙ Διαχείριση'
             resValue 'color', 'bar', '#1F3A5F'
-            buildConfigField 'String', 'HOME', '"https://mglikas1234.github.io/amgreach/ops.html#ops"'
+            buildConfigField 'String', 'HOME', '"https://mykai.food/ops.html#ops"'
             buildConfigField 'String', 'UA', '"AMGReachAdmin/1.0"'
         }
     }

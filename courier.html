@@ -125,7 +125,7 @@ async function gsiCb(resp){try{const g=jwtBody(resp.credential);if(g.aud!==GCID|
   if(await fbCourierReady(fu)){GJ=null;ERR='';lastH='';render();return}
   GJ={first:g.given_name||'',last:g.family_name||'',email:(g.email||'').toLowerCase(),filled:false};MODE='join';ERR='';lastH='';render()}
  catch(e){ERR=tx('Gmail sign-in failed. Please try again or use your email.','Η σύνδεση με Gmail απέτυχε. Δοκιμάστε ξανά ή χρησιμοποιήστε email.');lastH='';render()}}
-function gsiMount(){const el=$('gsiC');if(!el||el._m)return;el._m=1;if(/AMGReach(Courier|App|Store|Admin)/.test(navigator.userAgent)){el.innerHTML=`<p class="desc">${tx('Gmail sign-up works in the browser: open mglikas1234.github.io/amgreach/courier.html in Chrome. Here, use your email.','Η εγγραφή με Gmail γίνεται από τον browser: ανοίξτε το mglikas1234.github.io/amgreach/courier.html στο Chrome. Εδώ, χρησιμοποιήστε email.')}</p>`;return}
+function gsiMount(){const el=$('gsiC');if(!el||el._m)return;el._m=1;if(/AMGReach(Courier|App|Store|Admin)/.test(navigator.userAgent)){el.innerHTML=`<p class="desc">${tx('Gmail sign-up works in the browser: open mykai.food/courier.html in Chrome. Here, use your email.','Η εγγραφή με Gmail γίνεται από τον browser: ανοίξτε το mykai.food/courier.html στο Chrome. Εδώ, χρησιμοποιήστε email.')}</p>`;return}
  gsiLib().then(()=>{google.accounts.id.initialize({client_id:GCID,callback:gsiCb,ux_mode:'popup',auto_select:false});google.accounts.id.renderButton(el,{theme:'outline',size:'large',text:'continue_with',shape:'pill',locale:LANG==='el'?'el':'en',width:Math.min(360,el.clientWidth||320)})}).catch(()=>{el.innerHTML=''})}
 
 const SYNC=()=>!!(window.AMGSync&&AMGSync.on);

@@ -29,6 +29,7 @@ public class MainActivity extends AppCompatActivity {
     static boolean inside(Uri u) {
         String h = u.getHost();
         if (h == null) return false;
+        if (h.equals("mykai.food") || h.equals("www.mykai.food")) return true;
         if (h.equals("mglikas1234.github.io")) return u.getPath() != null && u.getPath().startsWith("/amgreach");
         return h.endsWith("firebaseapp.com") || h.equals("www.google.com") || h.equals("www.gstatic.com")
             || h.equals("www.recaptcha.net") || h.endsWith("googleapis.com")
