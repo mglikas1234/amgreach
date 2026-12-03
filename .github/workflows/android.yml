@@ -34,13 +34,13 @@ jobs:
         run: grep -v "> Task" android/build.log | grep -v "^[[:space:]]*at " | tail -45 | while IFS= read -r l; do [ -n "$l" ] && echo "::error::$l"; done; true
       - name: Name the files
         run: |
-          cp android/app/build/outputs/apk/customer/debug/app-customer-debug.apk AMGReach.apk
-          cp android/app/build/outputs/apk/store/debug/app-store-debug.apk AMGReach-Store.apk
-          cp android/app/build/outputs/apk/courier/debug/app-courier-debug.apk AMGReach-Courier.apk
-          cp android/app/build/outputs/apk/admin/debug/app-admin-debug.apk AMGReach-Admin.apk
+          cp android/app/build/outputs/apk/customer/debug/app-customer-debug.apk KAI.apk
+          cp android/app/build/outputs/apk/store/debug/app-store-debug.apk KAI-Store.apk
+          cp android/app/build/outputs/apk/courier/debug/app-courier-debug.apk KAI-Courier.apk
+          cp android/app/build/outputs/apk/admin/debug/app-admin-debug.apk KAI-Admin.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: AMGReach-android
+          name: KAI-android
           path: ΚΑΙ*.apk
       - name: Publish on the Releases page
         uses: softprops/action-gh-release@v2
@@ -49,15 +49,15 @@ jobs:
           name: ΚΑΙ – εφαρμογές Android
           body: |
             Τέσσερις ξεχωριστές, συνδεδεμένες εφαρμογές ΚΑΙ για Android:
-            • AMGReach.apk – πελάτες
-            • AMGReach-Store.apk – καταστήματα
-            • AMGReach-Courier.apk – διανομείς
-            • AMGReach-Admin.apk – κονσόλα διαχείρισης
+            • KAI.apk – πελάτες
+            • KAI-Store.apk – καταστήματα
+            • KAI-Courier.apk – διανομείς
+            • KAI-Admin.apk – κονσόλα διαχείρισης
             Κατεβάστε το αρχείο στο κινητό και ανοίξτε το. Το Android θα ζητήσει να επιτρέψετε την εγκατάσταση από αυτή την πηγή.
             Οι εφαρμογές ανοίγουν το ζωντανό site, οπότε κάθε ενημέρωση φτάνει αμέσως.
           files: |
-            AMGReach.apk
-            AMGReach-Store.apk
-            AMGReach-Courier.apk
-            AMGReach-Admin.apk
+            KAI.apk
+            KAI-Store.apk
+            KAI-Courier.apk
+            KAI-Admin.apk
           make_latest: true
