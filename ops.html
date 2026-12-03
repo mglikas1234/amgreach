@@ -210,7 +210,7 @@ html[data-app=customer] #restBar{position:sticky;top:0;z-index:5;background:var(
     <span class="pill" id="aiPill"></span>
     <button class="chip" id="acct" type="button"></button><div class="lang" role="group" aria-label="Language / Γλώσσα"><button data-lang="el" lang="el">ΕΛ</button><button data-lang="en" lang="en">EN</button></div>
   </div>
-  <nav class="tabs" aria-label="Views"><a href="#order" data-v="order" data-i="tabOrder"></a><a href="#kitchen" data-v="kitchen" data-i="tabKitchen"></a><a href="#delivery" data-v="delivery" data-i="tabDelivery"></a><a href="#ops" data-v="ops" data-i="tabOps"></a><a href="#pay" data-v="pay" data-i="tabPay"></a></nav>
+  <nav class="tabs" aria-label="Views"><a href="#order" data-v="order" data-i="tabOrder"></a><a href="#kitchen" data-v="kitchen" data-i="tabKitchen"></a><a href="#delivery" data-v="delivery" data-i="tabDelivery"></a><a href="#ops" data-v="ops" data-i="tabOps"></a><a href="#pay" data-v="pay" data-i="tabPay"></a><a href="#chat" data-v="chat">Συνομιλίες</a></nav>
 </header>
 
 <main>
@@ -314,7 +314,7 @@ html[data-app=customer] #restBar{position:sticky;top:0;z-index:5;background:var(
    <p class="note" data-i="netNote"></p></div></div>
 </section>
 
-<section id="v-pay">
+<section id="v-chat">   <h1>💬 <span id="chH1">Συνομιλίες με πελάτες</span></h1>   <p class="sub" id="chSub">Ο AI Agent απαντά πρώτος· εδώ έρχονται όσοι ζητούν άνθρωπο.</p>   <div id="chBody"></div> </section> <section id="v-pay">
   <h1>💶 <span id="payH1"></span></h1>
   <p class="sub" id="paySub"></p>
   <div id="payBody"></div>
@@ -372,7 +372,7 @@ html[data-app=customer] #restBar{position:sticky;top:0;z-index:5;background:var(
   <div id="coBody"></div>
  </div>
 </div>
-<nav class="bottom" aria-label="Views"><a href="#order" data-v="order" data-i="tabOrder"></a><a href="#kitchen" data-v="kitchen" data-i="tabKitchen"></a><a href="#delivery" data-v="delivery" data-i="tabDelivery"></a><a href="#ops" data-v="ops" data-i="tabOpsShort"></a><a href="#pay" data-v="pay" data-i="tabPayShort"></a></nav>
+<nav class="bottom" aria-label="Views"><a href="#order" data-v="order" data-i="tabOrder"></a><a href="#kitchen" data-v="kitchen" data-i="tabKitchen"></a><a href="#delivery" data-v="delivery" data-i="tabDelivery"></a><a href="#ops" data-v="ops" data-i="tabOpsShort"></a><a href="#pay" data-v="pay" data-i="tabPayShort"></a><a href="#chat" data-v="chat">Συνομιλίες</a></nav>
 
 <script src="config.js"></script>
 <script src="sync.js"></script>
@@ -12172,7 +12172,7 @@ function busSync(){const b=bus.read();let ch=false;{const bj=JSON.stringify([b.b
  if(x.st==='picked'&&o.st==='ready'){o.st='road';o.d0=Date.now();o.dur=1;log('disp','picked',o.cr,o.id);ch=true}
  if(x.st==='delivered'&&o.st==='road'){deliver(o);ch=true}
  if(!x.courier&&Date.now()-o.extT>45000&&['preparing','ready'].includes(o.st)){o.ext=false;o.noapp=true;bus.write(bb=>{if(bb.orders[o.bid])bb.orders[o.bid].st='internal'});log('disp','appNone',o.id);assign(o);ch=true}}
- if(ch)render();else trkUpd();profRender();liveRender();cdbRender();rtAdmRender();tmRender();loyRender();bogoAdmRender();staRender();if(S.view==='pay')payRender();acctChip();admGate()}
+ if(ch)render();else trkUpd();profRender();liveRender();cdbRender();rtAdmRender();tmRender();loyRender();bogoAdmRender();staRender();if(S.view==='pay')payRender();chAdmRender();chRender();acctChip();admGate()}
 const storeOn=r=>{const x=(bus.read().shops||{})[r];return !!(x&&x.open!==false&&Date.now()-(x.hb||0)<90000)};
 function pay(o){o.st='sent';log('pay','auth',o.sum,o.id);log('kit','ticket',o.id,o.prep);if(o.bid&&storeOn(item(o.items[0].id).r)){o.storeT=Date.now();log('kit','toStore',o.id);return}if(S.autoK)setTimeout(()=>accept(o),2500)}
 function accept(o){if(!o||o.st!=='sent')return;o.st='preparing';o.tr=Date.now()+o.prep*1000;log('kit','accepted',o.id,o.prep);if(o.bid)bus.write(b=>{const x=b.orders[o.bid];if(x&&x.k==='new'){x.k='cooking';x.kt=Date.now();x.auto=true}});assign(o);let extra=0;
@@ -12714,6 +12714,111 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f||!['phF','ph
    if(u&&u.first)return phDone(null);return phGo('phn')}
   if(f.id==='phN'){const first=f.elements.first.value.trim(),last=f.elements.last.value.trim(),em=f.elements.email.value.trim().toLowerCase();if(!first||!last)return phGo('phn',tt('Type your first name and surname.','Γράψτε όνομα και επώνυμο.'));if(em&&!okEmail(em))return phGo('phn',tt('Check the email address.','Ελέγξτε τη διεύθυνση email.'));if(!f.elements.terms.checked)return phGo('phn',tt('Please accept the terms.','Αποδεχτείτε τους όρους.'));return phDone({type:'perm',first,last,email:em,phone:AU.ph||'',mkt:f.elements.mkt.checked})}}
  catch(x){phGo(f.id==='phC'?'phc':f.id==='phN'?'phn':'ph',phErr(x&&x.code))}finally{if(b)b.disabled=false}},true);
+
+/* ================= Support chat: AI Agent first, ΚΑΙ team when needed =================
+   chats[f_uid]   written by the customer's phone: customer messages and the AI Agent's answers
+   chatops[f_uid] written by the admin console: the team's answers and the thread's state */
+const CH={open:false,sel:null};
+const chId=()=>{const u=me();return u?u.id:null};
+const chMsgs=(c,o)=>[...((c&&c.msgs)||[]),...((o&&o.msgs)||[])].sort((a,b)=>a.t-b.t);
+const chHuman=(c,o)=>!!(c&&(c.st==='wait'||c.st==='live')&&!(o&&o.st==='closed'&&o.upd>(c.ask||0)));
+const chTime=t=>new Date(t).toLocaleTimeString(L()?'el-GR':'en-GB',{hour:'2-digit',minute:'2-digit'});
+(()=>{const st=document.createElement('style');st.textContent=`
+#chFab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:35;width:60px;height:60px;border-radius:30px;border:0;background:var(--red);color:#fff;box-shadow:0 6px 18px #0004;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#chFab[hidden]{display:none}#chFab .bd{position:absolute;top:-2px;right:-2px;min-width:22px;height:22px;border-radius:11px;background:#e3b04b;color:#2a1a24;font:800 12px/22px system-ui;padding:0 5px}
+#chBox{position:fixed;inset:0;z-index:60;background:var(--bg,#fff);display:flex;flex-direction:column}
+#chBox[hidden]{display:none}
+#chBox header.chh{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--red);color:#fff;position:static}
+#chBox header.chh b{flex:1;font-size:17px}#chBox header.chh button{background:none;border:0;color:#fff;font-size:26px;width:44px;height:44px;cursor:pointer}
+.chl{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.chm{max-width:82%;padding:10px 14px;border-radius:18px;line-height:1.45;white-space:pre-line;word-wrap:break-word}
+.chm.c{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:6px}
+.chm.ai,.chm.op{align-self:flex-start;background:var(--card);color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:6px}
+.chw{font-size:12px;color:var(--mut);margin-top:-4px}.chw.c{align-self:flex-end}
+.chq{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 8px}.chq button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
+.chf{display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.chf input{flex:1;min-height:46px;border-radius:23px;border:1px solid var(--line);padding:0 16px;font:inherit;background:var(--card);color:var(--ink)}
+.chf button{min-width:46px;height:46px;border-radius:23px;border:0;background:var(--red);color:#fff;font-size:18px;cursor:pointer}
+.chst{font-size:13px;color:var(--mut);text-align:center;padding:4px 14px}
+.chad{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:16px}@media(max-width:760px){.chad{grid-template-columns:1fr}}
+.chad .lst button{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;margin-bottom:8px;font:inherit;cursor:pointer}
+.chad .lst button.on{outline:2px solid var(--red)}.chad .lst small{color:var(--mut)}
+.chtag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;margin-left:6px}
+.chtag.w{background:#e3b04b;color:#2a1a24}.chtag.l{background:#55652b;color:#fff}.chtag.a{background:var(--line);color:var(--ink)}
+.chad .thr{border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:420px;max-height:70vh}
+`;document.head.appendChild(st)})();
+
+/* ---------- AI Agent: answers from the customer's own orders and points ---------- */
+function chMyOrders(b){const fu=SYNC()&&AMGSync.user?AMGSync.user.uid:null;return Object.values(b.orders||{}).filter(x=>fu?x.fuid===fu:true).sort((a,c)=>(c.t||0)-(a.t||0))}
+function chOrderLine(x,b){const s=stageOf(x),c=x.courier&&(b.couriers||{})[x.courier],cn=c&&c.n?c.n:'';const ago=Math.max(0,Math.round((Date.now()-(x.t||Date.now()))/60000));
+ const map={new:tt('is waiting for the shop to accept it','περιμένει αποδοχή από το κατάστημα'),cook:tt('is being prepared','ετοιμάζεται'),ready:tt('is ready and we are assigning a courier','είναι έτοιμη και αναθέτουμε διανομέα'),cwait:tt(`is ready; ${cn||'the courier'} is going to the shop`,`είναι έτοιμη· ${cn?'ο/η '+cn:'ο διανομέας'} πηγαίνει στο κατάστημα`),road:tt(`is on its way with ${cn||'the courier'}`,`έρχεται με ${cn?'τον/την '+cn:'τον διανομέα'}`),done:tt('has been delivered','έχει παραδοθεί'),rej:tt('was not accepted by the shop','δεν έγινε δεκτή από το κατάστημα')};
+ return tt(`Your order from ${x.rest||'the shop'} (€${(x.sum||0).toFixed(2)}, ${ago}′ ago) `,`Η παραγγελία σας από ${x.rest||'το κατάστημα'} (€${(x.sum||0).toFixed(2).replace('.',',')}, πριν ${ago}′) `)+(map[s]||map.new)+'.'}
+const CHI=[
+ ['human',/άνθρωπ|εκπρόσωπ|υπάλληλ|τηλεφ|human|person|agent|operator|call/i],
+ ['where',/πού|που είναι|πότε|αργεί|καθυστ|έρχεται|ώρα|where|when|late|eta|status|track/i],
+ ['cancel',/ακύρ|ακυρ|cancel/i],
+ ['wrong',/λείπ|λειπ|λάθος|λαθος|κρύο|κρυο|χαλασ|χυμέν|missing|wrong|cold|spill|damag|δεν ήρθε|δεν ηρθε|never came/i],
+ ['refund',/επιστροφ|χρέωσ|χρεωσ|πληρωμ|κάρτα|refund|charge|payment|card|money/i],
+ ['points',/πόντ|ποντ|επίπεδ|point|tier|loyal/i],
+ ['change',/αλλαγ|διεύθυνσ|διευθυνσ|κουδούν|address|change/i],
+ ['thanks',/ευχαριστ|thanks|thank you|ok|οκ\b|εντάξει/i],
+ ['hi',/^(γεια|καλησπέρα|καλημέρα|hello|hi|hey)\b/i]];
+function chAI(q,b){const k=(CHI.find(([,r])=>r.test(q))||['?'])[0],os=chMyOrders(b),o=os[0],live=os.find(x=>!['done','rej'].includes(stageOf(x)));
+ const H=()=>({x:tt('I am passing you to a member of the ΚΑΙ team now. They will answer here shortly.','Σας συνδέω τώρα με εκπρόσωπο της ΚΑΙ. Θα σας απαντήσει εδώ σε λίγο.'),human:true});
+ if(k==='human')return H();
+ if(k==='where')return {x:live?chOrderLine(live,b)+(stageOf(live)==='road'?tt(' You can follow it live on the map in "My orders".',' Μπορείτε να τη δείτε ζωντανά στον χάρτη στις «Οι παραγγελίες μου».'):''):o?chOrderLine(o,b):tt('I do not see an open order on your account.','Δεν βλέπω ανοιχτή παραγγελία στον λογαριασμό σας.')};
+ if(k==='cancel'){if(live&&stageOf(live)==='new')return Object.assign(H(),{x:tt('Your order has not been accepted yet, so it can usually be cancelled. I am passing your request to the ΚΑΙ team to cancel it with the shop.','Η παραγγελία σας δεν έχει γίνει ακόμη αποδεκτή, οπότε συνήθως ακυρώνεται. Περνάω το αίτημα στην ομάδα της ΚΑΙ για να την ακυρώσει με το κατάστημα.')});
+  if(live)return Object.assign(H(),{x:tt('The shop has already started on your order. I am passing you to the ΚΑΙ team to see what can be done.','Το κατάστημα έχει ήδη ξεκινήσει την παραγγελία σας. Σας συνδέω με την ομάδα της ΚΑΙ για να δούμε τι γίνεται.')});
+  return {x:tt('I do not see an open order to cancel.','Δεν βλέπω ανοιχτή παραγγελία για ακύρωση.')}}
+ if(k==='wrong')return Object.assign(H(),{x:tt('I am sorry about that. Please write what was missing or wrong (and add a photo later if the team asks). I am passing it to the ΚΑΙ team now.','Λυπάμαι πολύ γι’ αυτό. Γράψτε μας τι έλειπε ή τι ήταν λάθος. Περνάω αμέσως το θέμα στην ομάδα της ΚΑΙ.')});
+ if(k==='refund')return Object.assign(H(),{x:tt('For charges and refunds a member of the team checks your payment. I am passing you to them now.','Για χρεώσεις και επιστροφές ελέγχει την πληρωμή σας εκπρόσωπος της ομάδας. Σας συνδέω τώρα.')});
+ if(k==='points'){const u=me();if(u&&loyCfg().on){const P=ptsOf(u.id);return {x:tt(`You have ${P.bal} points, level ${tierName(P.ti)}.`,`Έχετε ${P.bal} πόντους, επίπεδο ${tierName(P.ti)}.`)+(P.next?tt(` ${Math.max(0,P.next-P.yr)} more points this year for the next level.`,` Άλλοι ${Math.max(0,P.next-P.yr)} πόντοι φέτος για το επόμενο επίπεδο.`):'')}}return {x:tt('The points scheme is not active right now.','Το πρόγραμμα πόντων δεν είναι ενεργό αυτή τη στιγμή.')}}
+ if(k==='change')return live?Object.assign(H(),{x:tt('I am passing your change to the ΚΑΙ team so they tell the shop and the courier.','Περνάω την αλλαγή στην ομάδα της ΚΑΙ για να ενημερώσει το κατάστημα και τον διανομέα.')}):{x:tt('You can change your address at checkout, with "📍 Use my location" or by typing it.','Τη διεύθυνση την αλλάζετε στο ταμείο, με «📍 Η θέση μου» ή γράφοντάς τη.')};
+ if(k==='thanks')return {x:tt('You are welcome! Is there anything else I can help with?','Παρακαλώ! Υπάρχει κάτι άλλο που μπορώ να κάνω για εσάς;')};
+ if(k==='hi')return {x:tt('Hello! I am the ΚΑΙ AI Agent. How can I help?','Γεια σας! Είμαι ο AI Agent της ΚΑΙ. Πώς μπορώ να βοηθήσω;')};
+ return {x:tt('I am not sure I understood. Should I connect you with a member of the ΚΑΙ team?','Δεν είμαι σίγουρος ότι κατάλαβα. Θέλετε να σας συνδέσω με εκπρόσωπο της ΚΑΙ;'),offer:true}}
+
+/* ---------- customer side ---------- */
+function chSend(text){const id=chId();if(!id||!text)return;const u=me(),now=Date.now();
+ bus.write(b=>{b.chats=b.chats||{};const c=b.chats[id]=b.chats[id]||{id,msgs:[],st:'ai'};const o=(b.chatops||{})[id];c.name=(u.first+' '+(u.last||'')).trim();c.phone=u.phone||'';c.upd=now;
+  c.msgs.push({a:'c',x:String(text).slice(0,1000),t:now});
+  if(chHuman(c,o)){if(c.st!=='wait'&&c.st!=='live'){c.st='wait';c.ask=now}}
+  else{const r=chAI(text,b);c.msgs.push({a:'ai',x:r.x,t:now+1});if(r.human){c.st='wait';c.ask=now;const lo=chMyOrders(b)[0];if(lo)c.oid=lo.bid}else c.st='ai';c.offer=!!r.offer}
+  c.seenOp=now;if(c.msgs.length>200)c.msgs=c.msgs.slice(-200)});chRender()}
+function chHumanNow(){const id=chId();if(!id)return;const now=Date.now();bus.write(b=>{b.chats=b.chats||{};const c=b.chats[id]=b.chats[id]||{id,msgs:[],st:'ai'};const u=me();c.name=(u.first+' '+(u.last||'')).trim();c.phone=u.phone||'';c.msgs.push({a:'ai',x:tt('I am passing you to a member of the ΚΑΙ team now. They will answer here shortly.','Σας συνδέω τώρα με εκπρόσωπο της ΚΑΙ. Θα σας απαντήσει εδώ σε λίγο.'),t:now});c.st='wait';c.ask=now;c.upd=now;c.offer=false;const lo=chMyOrders(b)[0];if(lo)c.oid=lo.bid});chRender()}
+function chOpen(){if(!me()){auOpen('choose',chOpen);return}CH.open=true;$('chBox').hidden=false;document.body.style.overflow='hidden';const id=chId(),b=bus.read();if(!((b.chats||{})[id]||{}).msgs){bus.write(bb=>{bb.chats=bb.chats||{};bb.chats[id]={id,msgs:[{a:'ai',x:tt('Hello! I am the ΚΑΙ AI Agent. Ask me about your order, points or anything else. If needed, I will connect you with a person.','Γεια σας! Είμαι ο AI Agent της ΚΑΙ. Ρωτήστε με για την παραγγελία σας, τους πόντους ή ό,τι άλλο. Αν χρειαστεί, σας συνδέω με άνθρωπο.'),t:Date.now()}],st:'ai',upd:Date.now(),name:(me().first+' '+(me().last||'')).trim(),phone:me().phone||''}})}chRender();setTimeout(()=>{const i=$('chIn');if(i)i.focus()},50)}
+function chClose(){CH.open=false;$('chBox').hidden=true;document.body.style.overflow='';chTick()}
+function chRender(){if(APP!=='customer')return;let box=$('chBox');if(!box){box=document.createElement('div');box.id='chBox';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',tt('Chat with ΚΑΙ','Συνομιλία με την ΚΑΙ'));document.body.appendChild(box)}
+ chTick();if(!CH.open)return;const id=chId(),b=bus.read(),c=(b.chats||{})[id],o=(b.chatops||{})[id],ms=chMsgs(c,o),hum=chHuman(c,o);
+ const who=m=>m.a==='c'?tt('You','Εσείς'):m.a==='op'?(m.n||tt('ΚΑΙ team','Ομάδα ΚΑΙ')):tt('ΚΑΙ AI Agent','AI Agent ΚΑΙ');
+ const st=hum?(o&&o.st==='live'?tt('You are talking with ','Μιλάτε με ')+((o&&o.op)||tt('the ΚΑΙ team','την ομάδα ΚΑΙ')):tt('Waiting for a member of the ΚΑΙ team…','Αναμονή για εκπρόσωπο της ΚΑΙ…')):tt('ΚΑΙ AI Agent · answers at once','AI Agent ΚΑΙ · απαντά αμέσως');
+ const q=hum?[]:(c&&c.offer?[[tt('Yes, connect me','Ναι, σύνδεσέ με'),'@h']]:[]).concat([[tt('Where is my order?','Πού είναι η παραγγελία μου;')],[tt('Something was missing','Κάτι έλειπε')],[tt('I want to cancel','Θέλω να ακυρώσω')],[tt('My points','Οι πόντοι μου')],[tt('Talk to a person','Θέλω να μιλήσω με άνθρωπο'),'@h']]);
+ const keep=$('chIn'),kv=keep?keep.value:'',kf=document.activeElement===keep;const html=`<header class="chh"><button type="button" data-chx aria-label="${esc(tt('Close','Κλείσιμο'))}">×</button><b>${esc(tt('Chat','Συνομιλία'))}</b></header><p class="chst" role="status">${esc(st)}</p><div class="chl" id="chL" aria-live="polite">${ms.map(m=>`<div class="chm ${m.a}">${esc(m.x)}</div><div class="chw ${m.a==='c'?'c':''}">${esc(who(m))} · ${chTime(m.t)}</div>`).join('')}</div>${q.length?`<div class="chq">${q.map(([l,v])=>`<button type="button" data-chq="${esc(v||l)}">${esc(l)}</button>`).join('')}</div>`:''}<form class="chf" id="chF"><input id="chIn" autocomplete="off" maxlength="1000" placeholder="${esc(tt('Write a message','Γράψτε ένα μήνυμα'))}" aria-label="${esc(tt('Message','Μήνυμα'))}"><button aria-label="${esc(tt('Send','Αποστολή'))}">➤</button></form>`;if(CH.html!==html||!box.firstChild){CH.html=html;box.innerHTML=html;const l=$('chL');if(l)l.scrollTop=l.scrollHeight;const ni=$('chIn');if(ni){ni.value=kv;if(kf)ni.focus()}}
+ if(c&&o&&(o.msgs||[]).some(m=>m.t>(c.seenOp||0)))bus.write(bb=>{const cc=(bb.chats||{})[id];if(cc)cc.seenOp=Date.now()})}
+function chTick(){if(APP!=='customer')return;let f=$('chFab');const u=me();if(!f){f=document.createElement('button');f.id='chFab';f.type='button';f.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span class="bd" hidden></span>';f.setAttribute('aria-label',tt('Chat with ΚΑΙ','Συνομιλία με την ΚΑΙ'));document.body.appendChild(f)}
+ f.hidden=!u||CH.open||document.documentElement.classList.contains('aulock');if(!u)return;const id=u.id,b=bus.read(),c=(b.chats||{})[id],o=(b.chatops||{})[id];const n=((o&&o.msgs)||[]).filter(m=>m.t>((c&&c.seenOp)||0)).length;const bd=f.querySelector('.bd');bd.hidden=!n;bd.textContent=n;
+ const last=((o&&o.msgs)||[]).slice(-1)[0];if(last&&n&&!CH.open&&CH.lastSeen!==last.t){if(CH.lastSeen)toast(tt('ΚΑΙ team: ','Ομάδα ΚΑΙ: ')+last.x.slice(0,80));CH.lastSeen=last.t}else if(last&&!CH.lastSeen)CH.lastSeen=last.t}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#chFab,[data-chx],[data-chq],[data-chopen]');if(!t)return;if(t.id==='chFab'||t.hasAttribute('data-chopen'))return chOpen();if(t.hasAttribute('data-chx'))return chClose();const v=t.dataset.chq;if(v==='@h')chHumanNow();else chSend(v)});
+document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='chF')return;e.preventDefault();const i=$('chIn'),v=i.value.trim();if(v){i.value='';chSend(v)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CH.open)chClose()});
+
+/* ---------- admin console: live inbox ---------- */
+function chThreads(b){const C=b.chats||{},O=b.chatops||{};return Object.keys(C).map(id=>{const c=C[id],o=O[id]||{},ms=chMsgs(c,o),last=ms[ms.length-1]||{},unr=(c.msgs||[]).filter(m=>m.a==='c'&&m.t>(o.seenC||0)).length,hum=chHuman(c,o);return {id,c,o,last,unr,hum,wait:hum&&o.st!=='live',upd:Math.max(c.upd||0,o.upd||0)}}).sort((a,b)=>(b.wait-a.wait)||(b.upd-a.upd))}
+function chAdmCount(){try{return chThreads(bus.read()).filter(t=>t.wait||(t.hum&&t.unr)).length}catch(e){return 0}}
+function chAdmRender(){if(APP==='customer')return;const n=chAdmCount();for(const a of document.querySelectorAll('a[data-v="chat"]')){a.textContent=tt('Chat','Συνομιλίες')+(n?' ('+n+')':'')}
+ if(n>(CH.admN||0)&&CH.admN!==undefined){try{const x=new (window.AudioContext||window.webkitAudioContext)(),g=x.createGain(),os=x.createOscillator();os.frequency.value=880;os.connect(g);g.connect(x.destination);g.gain.value=.08;os.start();os.stop(x.currentTime+.25)}catch(e){}if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification(tt('ΚΑΙ: a customer is waiting in chat','ΚΑΙ: πελάτης περιμένει στη συνομιλία'))}CH.admN=n;
+ const box=$('chBody');if(!box||S.view!=='chat')return;const b=bus.read(),ts=chThreads(b);if(!CH.sel&&ts[0])CH.sel=ts[0].id;const T=ts.find(t=>t.id===CH.sel);
+ const tag=t=>t.wait?`<span class="chtag w">${tt('waiting','αναμονή')}</span>`:t.hum?`<span class="chtag l">${tt('live','ζωντανά')}</span>`:`<span class="chtag a">AI Agent</span>`;
+ let thr='';if(T){const ms=chMsgs(T.c,T.o),ord=T.c.oid&&(b.orders||{})[T.c.oid];const who=m=>m.a==='c'?esc(T.c.name||tt('Customer','Πελάτης')):m.a==='op'?esc(m.n||tt('ΚΑΙ team','Ομάδα ΚΑΙ')):'AI Agent';
+  thr=`<div class="thr"><div style="padding:10px 14px;border-bottom:1px solid var(--line)"><b>${esc(T.c.name||'—')}</b> ${T.c.phone?`· <a href="tel:${esc(T.c.phone)}">${esc(T.c.phone)}</a>`:''} ${tag(T)}${ord?`<div class="sub" style="margin:4px 0 0">${esc(chOrderLine(ord,b))}</div>`:''}</div><div class="chl" id="chAL">${ms.map(m=>`<div class="chm ${m.a==='c'?'ai':'c'}">${esc(m.x)}</div><div class="chw ${m.a==='c'?'':'c'}">${who(m)} · ${chTime(m.t)}</div>`).join('')}</div>
+  <div class="chq">${[tt('Hello, I am looking into it now.','Γεια σας, το ελέγχω αμέσως.'),tt('The shop confirmed; it is on its way.','Το κατάστημα επιβεβαίωσε· έρχεται.'),tt('We are sorry; we have added points to your account.','Λυπούμαστε· προσθέσαμε πόντους στον λογαριασμό σας.')].map(x=>`<button type="button" data-chr="${esc(x)}">${esc(x)}</button>`).join('')}<button type="button" data-chend>${tt('Close the chat','Κλείσιμο συνομιλίας')}</button></div>
+  <form class="chf" id="chAF"><input id="chAIn" autocomplete="off" maxlength="1000" placeholder="${esc(tt('Reply to the customer','Απάντηση στον πελάτη'))}" aria-label="${esc(tt('Reply','Απάντηση'))}"><button aria-label="${esc(tt('Send','Αποστολή'))}">➤</button></form></div>`}
+ const ak=$('chAIn'),akv=ak?ak.value:'',akf=document.activeElement===ak;$('chH1').textContent=tt('Chats with customers','Συνομιλίες με πελάτες');$('chSub').textContent=tt('The AI Agent answers first; customers who ask for a person come here.','Ο AI Agent απαντά πρώτος· εδώ έρχονται όσοι ζητούν άνθρωπο.');const ahtml=ts.length?`<div class="chad"><div class="lst">${ts.map(t=>`<button type="button" data-chsel="${esc(t.id)}" class="${t.id===CH.sel?'on':''}"><b>${esc(t.c.name||'—')}</b>${tag(t)}${t.unr&&t.hum?` <span class="chtag w">${t.unr}</span>`:''}<br><small>${esc(String(t.last.x||'').slice(0,60))} · ${t.last.t?chTime(t.last.t):''}</small></button>`).join('')}</div>${thr}</div>`:`<p class="sub">${tt('No chats yet. Customers start one from the chat button in their app; the AI Agent answers first and passes them here when a person is needed.','Δεν υπάρχουν ακόμη συνομιλίες. Οι πελάτες ξεκινούν από το κουμπί συνομιλίας στην εφαρμογή τους· ο AI Agent απαντά πρώτος και τους φέρνει εδώ όταν χρειάζεται άνθρωπος.')}</p>`;if(CH.ahtml!==ahtml||!box.firstChild){CH.ahtml=ahtml;box.innerHTML=ahtml;const l=$('chAL');if(l)l.scrollTop=l.scrollHeight;const ni=$('chAIn');if(ni){ni.value=akv;if(akf)ni.focus()}}
+ if(T&&T.unr)bus.write(bb=>{bb.chatops=bb.chatops||{};const o=bb.chatops[T.id]=bb.chatops[T.id]||{msgs:[]};o.seenC=Date.now()})}
+function chOp(id,patch,text){const now=Date.now(),au=(window.AMGSync&&AMGSync.user&&AMGSync.user.email)||'';bus.write(b=>{b.chatops=b.chatops||{};const o=b.chatops[id]=b.chatops[id]||{msgs:[]};o.upd=now;o.seenC=now;if(text){o.msgs=o.msgs||[];o.msgs.push({a:'op',x:String(text).slice(0,1000),t:now,n:tt('ΚΑΙ team','Ομάδα ΚΑΙ')});if(o.msgs.length>200)o.msgs=o.msgs.slice(-200);if(o.st!=='live'){o.st='live';o.op=tt('the ΚΑΙ team','την ομάδα ΚΑΙ')}}Object.assign(o,patch||{});o.by=au});chAdmRender()}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-chsel],[data-chr],[data-chend]');if(!t)return;if(t.dataset.chsel){CH.sel=t.dataset.chsel;return chAdmRender()}if(!CH.sel)return;if(t.hasAttribute('data-chend'))return chOp(CH.sel,{st:'closed'},tt('Thank you for contacting ΚΑΙ! The AI Agent is here again if you need anything.','Ευχαριστούμε που επικοινωνήσατε με την ΚΑΙ! Ο AI Agent είναι ξανά εδώ αν χρειαστείτε κάτι.'));chOp(CH.sel,null,t.dataset.chr)});
+try{if(!/mykai\.food$/.test(location.hostname))window.__kai={AUTH,bus,chRender,chAdmRender}}catch(e){}
+document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='chAF')return;e.preventDefault();const i=$('chAIn'),v=i.value.trim();if(v&&CH.sel){i.value='';chOp(CH.sel,null,v)}});
 function auRender(){const v=AU.v,u=me();let h='';const F=(n,l,ty='text',ex='')=>`<label class="fld">${l}<input name="${n}" type="${ty}" ${ex}></label>`;
  const names=`<div class="two">${F('first',tt('First name','Όνομα'),'text','autocomplete="given-name"')}${F('last',tt('Surname','Επώνυμο'),'text','autocomplete="family-name"')}</div>`;
  const mk=`<label class="chk"><input type="checkbox" name="mkt">${tt('Send me ΚΑΙ offers by email/SMS (optional, you can stop any time)','Θέλω να λαμβάνω προσφορές ΚΑΙ με email/SMS (προαιρετικό, διακόπτεται οποτεδήποτε)')}</label>`;
@@ -12944,10 +13049,10 @@ document.addEventListener('change',e=>{const tg=e.target;
  if(tg.dataset.pt){const p=P.find(p=>p.id===tg.dataset.pt);p.on=tg.checked;log('ops','partnerT',p.id,p.on);drain()}});
 $('hire').addEventListener('click',()=>{const used=new Set(S.cour.map(c=>c.n)),n=NAMES.find(x=>!used.has(x))||'Courier '+(S.cour.length+1);S.cour.push({id:'c'+Date.now(),n,s:'idle',k:'piato'});log('ops','hire',n);drain()});
 $('fire').addEventListener('click',()=>{const c=[...S.cour].reverse().find(c=>c.k==='piato'&&c.s==='idle');if(c){S.cour=S.cour.filter(x=>x!==c);log('ops','fire',c.n);render()}});
-function route(){const v=(location.hash||'#order').slice(1);const ok=APP==='customer'?'order':['order','kitchen','delivery','ops','pay'].includes(v)?v:'order';
+function route(){const v=(location.hash||'#order').slice(1);const ok=APP==='customer'?'order':['order','kitchen','delivery','ops','pay','chat'].includes(v)?v:'order';
  for(const s of document.querySelectorAll('main>section'))s.classList.toggle('on',s.id==='v-'+ok);
- for(const a of document.querySelectorAll('[data-v]'))a.classList.toggle('on',a.dataset.v===ok);S.view=ok;if(S.co)render();if(ok==='ops')requestAnimationFrame(draw);if(ok==='pay')payRender()}
-addEventListener('hashchange',route);route();applyLang();
+ for(const a of document.querySelectorAll('[data-v]'))a.classList.toggle('on',a.dataset.v===ok);S.view=ok;if(S.co)render();if(ok==='ops')requestAnimationFrame(draw);if(ok==='pay')payRender();if(ok==='chat'){chAdmRender();try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}chRender()}
+addEventListener('hashchange',route);setInterval(()=>{try{chTick()}catch(e){}},3000);route();applyLang();
 try{window.claude&&window.claude.use('sample').then(s=>{if(s){S.ai=s;applyAI()}}).catch(()=>{})}catch(e){}
 }
 </script>

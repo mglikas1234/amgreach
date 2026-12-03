@@ -58,6 +58,17 @@ service cloud.firestore {
       allow read: if isAdmin() || (signed() && resource.data.fuid == uid());
       allow write: if isAdmin();
     }
+    // support chat: the customer writes their own thread (their messages and the AI Agent's answers);
+    // the ΚΑΙ team answers in a separate document, so neither side can overwrite the other
+    match /amg_chats/{id} {
+      allow read: if isAdmin() || (signed() && resource.data.fuid == uid());
+      allow create, update: if signed() && request.resource.data.fuid == uid() && id == 'f_' + uid();
+      allow delete: if isAdmin();
+    }
+    match /amg_chatops/{id} {
+      allow read: if isAdmin() || (signed() && resource.data.fuid == uid());
+      allow write: if isAdmin();
+    }
     match /amg_ratings/{id} {
       allow read: if true;
       allow create, update: if isAdmin() || (signed() && request.resource.data.fuid == uid());
