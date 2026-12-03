@@ -797,7 +797,7 @@ function homeRender(){const li=L(),home=S.rest==='all',AS=S.areas;document.body.
  S.kws=S.kws.filter(k=>kOpts.some(o=>o[0]===k));
  aiDraw();
  setH('filters',ddHtml('ddA',tt('Area','Περιοχή'),aOpts,AS,tt('Choose area','Επιλέξτε περιοχή'))+ddHtml('ddK',tt('What would you like?','Τι θέλετε;'),kOpts,S.kws,tt('Everything','Όλα')));
- $('homeAsk').hidden=AS.length>0;$('homeMain').hidden=!AS.length;if(!AS.length)return;
+ $('homeAsk').hidden=AS.length>0;$('homeMain').hidden=!AS.length;if(!AS.length){$('cs1').hidden=true;return}
  const an=AS.map(aName).join(', ');
  const sl=[];for(const k of base)for(const d of DL(k)){const x=dTxt(d);sl.push(`<button class="deal" role="group" aria-roledescription="slide" data-rest="${k}" style="background:${R[k].c}"><b>${esc(R[k].n[li])}</b><span class="big">${esc(x[0])}</span><small>${esc(x[1])}</small><span class="mn">${esc(t('minL',eur(MIN[k])))}</span></button>`)}
  for(const m of M)if(m.of&&base.includes(m.r))sl.push(`<div class="deal ofs" role="group" aria-roledescription="slide" style="background:${R[m.r].c}">${m.img?`<img src="${esc(m.img)}" alt="" class="ofimg">`:''}<small>${esc(R[m.r].n[li])}</small><b class="ofn">${esc(m.n[li])}</b><small>${esc(m.d?m.d[li]:'')}</small><span class="row" style="margin-top:auto"><span class="big" style="font-size:22px">${eur(m.p)}</span><button class="add ofadd" data-add="${m.id}" ${m.so?'disabled':''}>${m.so?t('soldOut'):t('add')}</button></span></div>`);
@@ -13082,6 +13082,25 @@ $('fire').addEventListener('click',()=>{const c=[...S.cour].reverse().find(c=>c.
 function route(){const v=(location.hash||'#order').slice(1);const ok=APP==='customer'?'order':['order','kitchen','delivery','ops','pay','chat'].includes(v)?v:'order';
  for(const s of document.querySelectorAll('main>section'))s.classList.toggle('on',s.id==='v-'+ok);
  for(const a of document.querySelectorAll('[data-v]'))a.classList.toggle('on',a.dataset.v===ok);S.view=ok;if(S.co)render();if(ok==='ops')requestAnimationFrame(draw);if(ok==='pay')payRender();if(ok==='chat'){chAdmRender();try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}chRender()}
+
+/* Banners: offers on top of the home page, suggested keywords as one sliding strip. */
+(()=>{const st=document.createElement('style');st.textContent=`
+#cs1.kaiban{margin:0 0 14px}#cs1.kaiban:not([hidden]){display:block!important}#cs1.kaiban h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 8px}
+#cs1.kaiban .deals{margin-bottom:4px;scrollbar-width:none}#cs1.kaiban .deals::-webkit-scrollbar{display:none}
+#cs1.kaiban .deal{flex:0 0 100%;min-height:150px;border-radius:20px;padding:18px 20px;box-shadow:0 6px 18px #0002;position:relative;overflow:hidden}
+#cs1.kaiban .deal .big{font-size:30px}#cs1.kaiban .deal b{font-size:17px}
+#cs1.kaiban .deal .ofimg{position:absolute;right:0;top:0;height:100%;width:42%;object-fit:cover;opacity:.95;border-radius:0}
+#cs1.kaiban .deal.ofs>*:not(.ofimg){max-width:56%;position:relative}
+@media(min-width:760px){#cs1.kaiban .deal{flex-basis:calc(50% - 6px)}}
+.aochips{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;gap:8px;padding:10px 12px;margin:2px 0 4px;background:var(--red);border-radius:16px;scrollbar-width:none}
+.aochips::-webkit-scrollbar{display:none}
+.aochips .aio.chip{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start;font-size:14px;font-weight:600;min-height:44px;padding:9px 15px;background:#fff;color:#2a1a24;border:0}
+.aochips .aio.chip:hover,.aochips .aio.chip:focus-visible{background:#e3b04b}
+`;document.head.appendChild(st)})();
+(()=>{const cs=$('cs1'),ht=$('homeTop');if(cs&&ht&&APP==='customer'){ht.insertBefore(cs,ht.firstChild);cs.classList.add('kaiban')}})();
+// the keyword strip slides by itself, and stops while the customer touches it
+setInterval(()=>{const c=document.querySelector('#aiMsgs .aochips');if(!c||c.matches(':hover')||c._hold||document.hidden)return;const max=c.scrollWidth-c.clientWidth;if(max<8)return;c.scrollTo({left:c.scrollLeft>=max-4?0:Math.min(max,c.scrollLeft+160),behavior:'smooth'})},3500);
+document.addEventListener('touchstart',e=>{const c=e.target.closest&&e.target.closest('.aochips');if(c){c._hold=true;clearTimeout(c._ht);c._ht=setTimeout(()=>{c._hold=false},8000)}},{passive:true});
 addEventListener('hashchange',route);setInterval(()=>{try{chTick()}catch(e){}},3000);route();applyLang();
 try{window.claude&&window.claude.use('sample').then(s=>{if(s){S.ai=s;applyAI()}}).catch(()=>{})}catch(e){}
 }
