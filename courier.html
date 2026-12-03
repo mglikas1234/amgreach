@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#16110f);--ink:light-dark(#1d1512,#f5ece7);--mut:light-dark(#6d625c,#b3a59d);--card:light-dark(#f6f0ec,#241c19);--line:light-dark(#e6dcd6,#3a2f2a);--red:#d93a24;--red2:light-dark(#fde6e1,#3b1d17);--ok:#1f7a3a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{background:#1d1512;color:#fff;padding:14px max(4vw,16px);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.kai{font-weight:900;letter-spacing:1px}.kai b{color:#ffc23a;font-weight:900}header{background:#1d1512;color:#fff;padding:14px max(4vw,16px);display:flex;justify-content:space-between;align-items:center;gap:10px}
 header b{font-size:18px}header .lg{display:flex;gap:6px}
 header button{background:none;color:#fff;border:1px solid #fff5;border-radius:10px;min-height:36px;padding:4px 10px;font:inherit;cursor:pointer}header button.on{background:#fff;color:#1d1512}
 main{max-width:1100px;margin:0 auto;padding:18px max(4vw,16px) 40px}
@@ -41,7 +41,7 @@ h1{font-size:28px;line-height:1.1;margin:6px 0 6px}h2{font-size:19px;margin:0 0 
 </style>
 </head>
 <body>
-<header><b>AMGReach · <span data-i="brand"></span></b><span class="lg"><button data-lang="el">ΕΛ</button><button data-lang="en">EN</button></span></header>
+<header><b><span class="kai" aria-label="ΚΑΙ">Κ<b>ΑΙ</b></span> · <span data-i="brand"></span></b><span class="lg"><button data-lang="el">ΕΛ</button><button data-lang="en">EN</button></span></header>
 <main id="app"></main>
 <script src="config.js"></script>
 <script src="sync.js"></script>

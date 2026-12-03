@@ -18,7 +18,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Commissioner,system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
 header{background:var(--red);color:#fff;padding:14px max(4vw,16px) 0}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:28px;letter-spacing:-.5px}
+.kai{font-weight:900;letter-spacing:1px}.kai b{color:#ffc23a;font-weight:900}.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:28px;letter-spacing:-.5px}
 .pill{font-size:13px;background:rgba(255,255,255,.18);border-radius:99px;padding:4px 10px;white-space:nowrap}
 .pill.live{background:var(--sun);color:#2a1a00}
 .tabs{display:flex;gap:4px;margin-top:12px}
@@ -205,7 +205,7 @@ html[data-app=customer] #restBar{position:sticky;top:0;z-index:5;background:var(
 <body>
 <header>
   <div class="top">
-    <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#fff"/><circle cx="17" cy="17" r="10.5" fill="none" stroke="#d93a24" stroke-width="2"/><circle cx="17" cy="17" r="5" fill="#ffc23a"/></svg>AMGReach</div>
+    <div class="brand"><svg class="kaim" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#fff"/><circle cx="25.5" cy="8.5" r="3.2" fill="#ffc23a"/><path d="M10 9v16M10 17l8-8M12.5 15l6 10" stroke="#d93a24" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg><span class="kai" aria-label="ΚΑΙ">Κ<b>ΑΙ</b></span></div>
     <span class="pill" data-i="tagline"></span>
     <span class="pill" id="aiPill"></span>
     <button class="chip" id="acct" type="button"></button><div class="lang" role="group" aria-label="Language / Γλώσσα"><button data-lang="el" lang="el">ΕΛ</button><button data-lang="en" lang="en">EN</button></div>
