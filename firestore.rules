@@ -69,6 +69,16 @@ service cloud.firestore {
       allow read: if isAdmin() || (signed() && resource.data.fuid == uid());
       allow write: if isAdmin();
     }
+    // chat between a customer and one shop: the customer writes amg_schats, the shop answers in amg_schatops
+    match /amg_schats/{id} {
+      allow read: if isAdmin() || (signed() && resource.data.fuid == uid()) || (hasRole('store') && resource.data.shop == myShop());
+      allow create, update: if signed() && request.resource.data.fuid == uid() && id == 'f_' + uid() + '~' + request.resource.data.shop;
+      allow delete: if isAdmin();
+    }
+    match /amg_schatops/{id} {
+      allow read: if isAdmin() || (signed() && resource.data.fuid == uid()) || (hasRole('store') && resource.data.shop == myShop());
+      allow write: if isAdmin() || (hasRole('store') && request.resource.data.shop == myShop() && id == 'f_' + request.resource.data.fuid + '~' + myShop());
+    }
     match /amg_ratings/{id} {
       allow read: if true;
       allow create, update: if isAdmin() || (signed() && request.resource.data.fuid == uid());

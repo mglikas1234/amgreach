@@ -7,7 +7,7 @@
   const C = (window.AMG_CONFIG || {}).firebase;
   let inBench = false; try { inBench = window.top !== window && /test\.html$/.test(window.top.location.pathname); } catch (e) {}
   const ON = !!(C && C.apiKey && C.projectId && (location.protocol === 'https:' || location.hostname === 'mykai.food') && !/claude\.ai|claudeusercontent/.test(location.host) && !inBench && !/[?&]seed=1/.test(location.search));
-  const MAPS = ['orders', 'couriers', 'users', 'ratings', 'pts', 'inbox', 'chats', 'chatops', 'terms', 'bogo', 'menu', 'offers', 'shops', 'media', 'cats'];
+  const MAPS = ['orders', 'couriers', 'users', 'ratings', 'pts', 'inbox', 'chats', 'chatops', 'schats', 'schatops', 'terms', 'bogo', 'menu', 'offers', 'shops', 'media', 'cats'];
   const SKIP = ['catalog', 'shopsInfo', 'codes', 'outbox']; // rebuilt by each app, or private codes: never sent
   const PUBLIC = ['terms', 'bogo', 'menu', 'offers', 'shops', 'media', 'cats', 'ratings'];
   const BYSHOP = ['terms', 'bogo', 'offers', 'shops', 'cats', 'menu', 'media'];
@@ -28,6 +28,7 @@
       return { uid: o.fuid || null, shop: o.r || null, cru: c ? (c.startsWith('p_') ? c.slice(2) : 'x') : null, job: !c && ['preparing', 'ready'].includes(o.st) && !o.pick };
     }
     if (col === 'users' || col === 'pts' || col === 'inbox' || col === 'chats' || col === 'chatops') return { fuid: fu(id) };
+    if (col === 'schats' || col === 'schatops') { const [a, b] = String(id).split('~'); return { fuid: fu(a), shop: b || null }; }
     if (col === 'ratings') return { fuid: fu(o.uid), shop: o.r || null };
     if (col === 'couriers') return { fuid: id.startsWith('p_') ? id.slice(2) : null, st: o.st || null };
     if (col === 'menu' || col === 'media') return { shop: shopOfItem(id) };
@@ -38,13 +39,14 @@
   /* What this phone is allowed to send (the rules check the same). */
   function canWrite(path, val) {
     if (!S.user) return false;
-    if (S.role === 'admin') return !/^chats\//.test(path);
+    if (S.role === 'admin') return !/^(chats|schats|schatops)\//.test(path);
     if (path[0] === '~') return false;
     const i = path.indexOf('/'), col = path.slice(0, i), id = path.slice(i + 1), uid = S.user.uid;
     let o = null; try { o = val ? JSON.parse(val) : JSON.parse(S.prev[path] || 'null'); } catch (e) {}
     const x = idx(col, id, o || {});
     if (col === 'orders') return S.role === 'customer' ? x.uid === uid : S.role === 'store' ? x.shop === S.shop : S.role === 'courier' ? (x.cru === uid || x.job) : false;
-    if (col === 'users' || col === 'pts' || col === 'ratings' || col === 'couriers' || col === 'chats') return x.fuid === uid;
+    if (col === 'users' || col === 'pts' || col === 'ratings' || col === 'couriers' || col === 'chats' || col === 'schats') return x.fuid === uid && (col !== 'schats' || S.role === 'customer');
+    if (col === 'schatops') return S.role === 'store' && x.shop === S.shop;
     if (BYSHOP.includes(col)) return S.role === 'store' && x.shop === S.shop;
     return false;
   }
@@ -118,10 +120,10 @@
     qs.push([WHOLE + ':loyalty', col(WHOLE).doc('loyalty')]);
     if (uid) {
       qs.push(['amg_couriers', col('amg_couriers')]);
-      if (S.role === 'admin') { for (const c of ['orders', 'users', 'pts', 'inbox', 'chats', 'chatops']) qs.push(['amg_' + c, col('amg_' + c)]); qs.push([WHOLE, col(WHOLE)]); }
-      else if (S.role === 'store') qs.push(['amg_orders', col('amg_orders').where('shop', '==', S.shop || '-')]);
+      if (S.role === 'admin') { for (const c of ['orders', 'users', 'pts', 'inbox', 'chats', 'chatops', 'schats', 'schatops']) qs.push(['amg_' + c, col('amg_' + c)]); qs.push([WHOLE, col(WHOLE)]); }
+      else if (S.role === 'store') { for (const c of ['orders', 'schats', 'schatops']) qs.push(['amg_' + c, col('amg_' + c).where('shop', '==', S.shop || '-')]); }
       else if (S.role === 'courier') { qs.push(['amg_orders', col('amg_orders').where('cru', '==', uid)]); qs.push(['amg_orders', col('amg_orders').where('job', '==', true)]); }
-      else { qs.push(['amg_orders', col('amg_orders').where('uid', '==', uid)]); for (const c of ['users', 'pts', 'inbox', 'chats', 'chatops']) qs.push(['amg_' + c, col('amg_' + c).where('fuid', '==', uid)]); }
+      else { qs.push(['amg_orders', col('amg_orders').where('uid', '==', uid)]); for (const c of ['users', 'pts', 'inbox', 'chats', 'chatops', 'schats', 'schatops']) qs.push(['amg_' + c, col('amg_' + c).where('fuid', '==', uid)]); }
     }
     let first = qs.length;
     const done = () => { if (--first === 0) { S.ready = true; push(); ev('amg-sync', { ready: true, role: S.role }); } };
