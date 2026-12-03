@@ -1,7 +1,7 @@
 {
- "name": "AMGReach Admin",
- "short_name": "AMG Admin",
- "description": "AMGReach admin console",
+ "name": "ΚΑΙ Admin",
+ "short_name": "ΚΑΙ Admin",
+ "description": "ΚΑΙ admin console",
  "lang": "el",
  "start_url": "./ops.html#ops",
  "scope": "./",

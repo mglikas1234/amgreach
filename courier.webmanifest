@@ -1,7 +1,7 @@
 {
- "name": "AMGReach Courier",
- "short_name": "AMG Courier",
- "description": "Courier app for AMGReach",
+ "name": "ΚΑΙ Courier",
+ "short_name": "ΚΑΙ Courier",
+ "description": "Courier app for ΚΑΙ",
  "lang": "el",
  "start_url": "./courier.html",
  "scope": "./",

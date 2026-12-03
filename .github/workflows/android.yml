@@ -1,6 +1,6 @@
 name: Android app
 
-# Builds the AMGReach Android app (APK) and publishes it on the repository's Releases page.
+# Builds the ΚΑΙ Android app (APK) and publishes it on the repository's Releases page.
 on:
   push:
     branches: [main]
@@ -41,14 +41,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: AMGReach-android
-          path: AMGReach*.apk
+          path: ΚΑΙ*.apk
       - name: Publish on the Releases page
         uses: softprops/action-gh-release@v2
         with:
           tag_name: app-latest
-          name: AMGReach – εφαρμογές Android
+          name: ΚΑΙ – εφαρμογές Android
           body: |
-            Τέσσερις ξεχωριστές, συνδεδεμένες εφαρμογές AMGReach για Android:
+            Τέσσερις ξεχωριστές, συνδεδεμένες εφαρμογές ΚΑΙ για Android:
             • AMGReach.apk – πελάτες
             • AMGReach-Store.apk – καταστήματα
             • AMGReach-Courier.apk – διανομείς

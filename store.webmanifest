@@ -1,7 +1,7 @@
 {
- "name": "AMGReach Store",
- "short_name": "AMG Store",
- "description": "Restaurant console for AMGReach",
+ "name": "ΚΑΙ Store",
+ "short_name": "ΚΑΙ Store",
+ "description": "Restaurant console for ΚΑΙ",
  "lang": "el",
  "start_url": "./store.html",
  "scope": "./",

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AMGReach test bench</title>
+<title>ΚΑΙ test bench</title>
 <style>
 /* VOICE: a lab bench, calm and exact. IDEA: three devices on one desk, wired together.
    PICTURE: two phones and a console side by side, a checklist that ticks itself.
-   COLOUR: AMGReach red on warm near-black desk. TYPE: system UI. LAYOUT: steps rail + three frames; tabs on phones. */
+   COLOUR: ΚΑΙ red on warm near-black desk. TYPE: system UI. LAYOUT: steps rail + three frames; tabs on phones. */
 :root{color-scheme:light dark;--bg:light-dark(#f4eeea,#120d0b);--ink:light-dark(#1d1512,#f5ece7);--mut:light-dark(#6d625c,#b3a59d);--card:light-dark(#fff,#1f1815);--line:light-dark(#e3d8d1,#3a2f2a);--red:#d93a24;--ok:#1f7a3a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -31,7 +31,7 @@ iframe{width:100%;height:100%;border:0;display:block}
 </style>
 </head>
 <body>
-<header><h1>AMGReach · Πάγκος δοκιμής: πελάτης + διανομέας + κατάστημα + διαχείριση</h1>
+<header><h1>ΚΑΙ · Πάγκος δοκιμής: πελάτης + διανομέας + κατάστημα + διαχείριση</h1>
 <div class="acts"><button class="btn" id="auto">▶ Αυτόματη πλήρης δοκιμή</button><button class="btn ghost" id="reset">Μηδενισμός δεδομένων</button></div></header>
 <div class="wrap">
 <aside>
@@ -43,18 +43,18 @@ iframe{width:100%;height:100%;border:0;display:block}
  <p class="note">Οι τέσσερις εφαρμογές τρέχουν μαζί σε αυτή τη σελίδα και μοιράζονται τα ίδια δεδομένα. Παραγγελίες, πληρωμές και θέση διανομέα είναι προσομοίωση.</p>
 </aside>
 <section>
- <div class="tabs" role="tablist"><button class="on" data-tab="0">Πελάτης</button><button data-tab="1">Διανομέας</button><button data-tab="2">Κατάστημα</button><button data-tab="3">AMGReach</button></div>
+ <div class="tabs" role="tablist"><button class="on" data-tab="0">Πελάτης</button><button data-tab="1">Διανομέας</button><button data-tab="2">Κατάστημα</button><button data-tab="3">ΚΑΙ</button></div>
  <div class="desk">
   <div class="dev on"><b>Εφαρμογή πελάτη</b><div class="frame"><iframe id="cu" src="index.html" title="Εφαρμογή πελάτη"></iframe></div></div>
   <div class="dev"><b>Εφαρμογή διανομέα</b><div class="frame"><iframe id="co" src="courier.html" title="Εφαρμογή διανομέα"></iframe></div></div>
   <div class="dev wide"><b>Κονσόλα καταστήματος</b><div class="frame"><iframe id="sh" src="store.html#pp" title="Κονσόλα καταστήματος"></iframe></div></div>
-  <div class="dev wide"><b>Κονσόλα διαχείρισης AMGReach</b><div class="frame"><iframe id="op" src="ops.html#delivery" title="Κονσόλα διαχείρισης AMGReach"></iframe></div></div>
+  <div class="dev wide"><b>Κονσόλα διαχείρισης ΚΑΙ</b><div class="frame"><iframe id="op" src="ops.html#delivery" title="Κονσόλα διαχείρισης ΚΑΙ"></iframe></div></div>
  </div>
 </section>
 </div>
 <script>
 {
-const STEPS=[['admin','Η AMGReach συνδέεται στην κονσόλα διαχείρισης'],['join','Ο διανομέας κάνει εγγραφή (όνομα, επώνυμο) με επιβεβαίωση email και SMS'],['approve','Η AMGReach εγκρίνει τον διανομέα'],['shift','Ο διανομέας μπαίνει σε βάρδια (κοινοποίηση τοποθεσίας)'],['lookup','Η AMGReach εντοπίζει τον διανομέα μέσω τηλεφώνου'],['storeIn','Το Pizza Park συνδέεται στη δική του ιδιωτική σελίδα'],['photo','Το κατάστημα ανεβάζει φωτογραφία πιάτου και εμφανίζεται στο site'],['offer','Το κατάστημα φτιάχνει προσφορά συνδυάζοντας προϊόντα και εμφανίζεται στην περιοχή του'],['soldout','Το κατάστημα δηλώνει πιάτο «Μη διαθέσιμο» και ο πελάτης το βλέπει'],['reg','Ο πελάτης διαλέγει περιοχή, περιηγείται ελεύθερα και κάνει εγγραφή στο ταμείο, με επιβεβαίωση email και SMS'],['order','Ο πελάτης παραγγέλνει την προσφορά'],['storeAcc','Το κατάστημα αποδέχεται με χρόνο προετοιμασίας'],['take','Ο διανομέας αποδέχεται την παραγγελία'],['storeRdy','Το κατάστημα δηλώνει την παραγγελία έτοιμη'],['pick','Ο διανομέας την παραλαμβάνει από το κατάστημα'],['live','Ο πελάτης βλέπει τον διανομέα καθ’ οδόν'],['done','Ο διανομέας δηλώνει την παράδοση'],['rate','Ο πελάτης βαθμολογεί παραγγελία, κατάστημα και διανομέα· τη βλέπουν το κατάστημα, ο διανομέας και η AMGReach'],['cdb','Ο πελάτης εμφανίζεται στη βάση πελατών (με συναίνεση για προσφορές)']];
+const STEPS=[['admin','Η ΚΑΙ συνδέεται στην κονσόλα διαχείρισης'],['join','Ο διανομέας κάνει εγγραφή (όνομα, επώνυμο) με επιβεβαίωση email και SMS'],['approve','Η ΚΑΙ εγκρίνει τον διανομέα'],['shift','Ο διανομέας μπαίνει σε βάρδια (κοινοποίηση τοποθεσίας)'],['lookup','Η ΚΑΙ εντοπίζει τον διανομέα μέσω τηλεφώνου'],['storeIn','Το Pizza Park συνδέεται στη δική του ιδιωτική σελίδα'],['photo','Το κατάστημα ανεβάζει φωτογραφία πιάτου και εμφανίζεται στο site'],['offer','Το κατάστημα φτιάχνει προσφορά συνδυάζοντας προϊόντα και εμφανίζεται στην περιοχή του'],['soldout','Το κατάστημα δηλώνει πιάτο «Μη διαθέσιμο» και ο πελάτης το βλέπει'],['reg','Ο πελάτης διαλέγει περιοχή, περιηγείται ελεύθερα και κάνει εγγραφή στο ταμείο, με επιβεβαίωση email και SMS'],['order','Ο πελάτης παραγγέλνει την προσφορά'],['storeAcc','Το κατάστημα αποδέχεται με χρόνο προετοιμασίας'],['take','Ο διανομέας αποδέχεται την παραγγελία'],['storeRdy','Το κατάστημα δηλώνει την παραγγελία έτοιμη'],['pick','Ο διανομέας την παραλαμβάνει από το κατάστημα'],['live','Ο πελάτης βλέπει τον διανομέα καθ’ οδόν'],['done','Ο διανομέας δηλώνει την παράδοση'],['rate','Ο πελάτης βαθμολογεί παραγγελία, κατάστημα και διανομέα· τη βλέπουν το κατάστημα, ο διανομέας και η ΚΑΙ'],['cdb','Ο πελάτης εμφανίζεται στη βάση πελατών (με συναίνεση για προσφορές)']];
 const st={};let SO=false,soSeen=false,adminIn=false,phSeen=false,ofSeen=false,cdbSeen=false,rateSeen=false;const $=id=>document.getElementById(id);
 const busR=()=>{try{return JSON.parse(localStorage.getItem('amg-bus-v1'))||{orders:{},couriers:{}}}catch(e){return{orders:{},couriers:{}}}};
 function draw(run){$('steps').innerHTML=STEPS.map(([k,l])=>`<li class="${st[k]||''} ${run===k?'run':''}"><i></i><span>${l}</span></li>`).join('')}

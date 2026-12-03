@@ -1,7 +1,7 @@
 {
- "name": "AMGReach",
- "short_name": "AMGReach",
- "description": "AI-agent food ordering for Nea Erythraia & Nea Kifisia",
+ "name": "ΚΑΙ",
+ "short_name": "ΚΑΙ",
+ "description": "ΚΑΙ · AI food ordering for Nea Erythraia, Nea Kifisia, Kifisia and Ekali",
  "lang": "el",
  "start_url": "./",
  "scope": "./",
