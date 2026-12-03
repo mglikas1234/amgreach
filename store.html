@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="el">
-<head>
+<head><script>if(location.protocol==='http:'&&/(^|\.)mykai\.food$/.test(location.hostname))fetch('https://mykai.food/CNAME',{cache:'no-store'}).then(r=>{if(r.ok)location.replace('https://mykai.food'+location.pathname+location.search+location.hash)}).catch(()=>{});</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ΚΑΙ Store</title>
@@ -70,7 +70,7 @@ const AUTH={
  login(role,u){try{localStorage.setItem('amg-sess-'+role,u.id)}catch(e){}},
  logout(role){try{localStorage.removeItem('amg-sess-'+role)}catch(e){}},
  /* Real SMS: when config.js has AMG_CONFIG.firebase (Firebase phone sign-in) and the app runs on its own https site, the SMS code is sent and checked by Firebase. Otherwise codes go to the demo inbox. */
- fbOn(){const c=(window.AMG_CONFIG||{}).firebase;return !!(!AUTH._fbFail&&c&&c.apiKey&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))},
+ fbOn(){const c=(window.AMG_CONFIG||{}).firebase;return !!(!AUTH._fbFail&&c&&c.apiKey&&(location.protocol==='https:'||location.hostname==='mykai.food')&&!/claude\.ai|claudeusercontent/.test(location.host))},
  fbLib(){if(window.AMGSync&&AMGSync.on)return AMGSync.auth();return AUTH._fbp||(AUTH._fbp=(async()=>{const ld=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{AUTH._fbp=null;no(new Error('load'))};document.head.appendChild(s)});if(!window.firebase)await ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');if(!firebase.auth)await ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');if(!firebase.apps.length)firebase.initializeApp(window.AMG_CONFIG.firebase);return firebase.auth()})())},
  e164(p){p=digits(p);if(p.startsWith('00'))p=p.slice(2);if(p.length===10&&/^[26]/.test(p))p='30'+p;return '+'+p},
  _conf:{},smsErr:'',
