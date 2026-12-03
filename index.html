@@ -12,13 +12,13 @@
    PICTURE: the working app itself: assistant chat + menu + live ticket rail
    COLOUR and TYPE: tomato red dominant, white ground, saffron accent; Commissioner 800 + Commissioner (Greek + Latin)
    LAYOUT: red header band, view tabs; two columns on wide screens, one column + bottom tabs on phones */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--ink:light-dark(#1d1512,#f5ece7);--mut:light-dark(#6e625d,#b3a49d);--card:light-dark(#f7f2ef,#221a17);--line:light-dark(#e8dfda,#3a2e2a);--red:#d93a24;--red2:light-dark(#fbe3de,#4a1d16);--sun:#ffc23a;--ok:light-dark(#1d7a46,#6fd29b);--warn:light-dark(#a35a00,#ffb44d)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--ink:light-dark(#2a1a24,#f5ece7);--mut:light-dark(#5e5560,#b3a49d);--card:light-dark(#e6f3f8,#221a17);--line:light-dark(#cfe3ec,#3a2e2a);--red:#A8233A;--red2:light-dark(#f6dde1,#4a1d26);--sun:#e3b04b;--ok:light-dark(#1d7a46,#6fd29b);--warn:light-dark(#a35a00,#ffb44d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Commissioner,system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
 header{background:var(--red);color:#fff;padding:14px max(4vw,16px) 0}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.kai{font-weight:900;letter-spacing:1px}.kai b{color:#ffc23a;font-weight:900}.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:28px;letter-spacing:-.5px}
+.kai{font-weight:900;letter-spacing:1px}.kai b{color:#f3d58e;font-weight:900}html:not([data-app]) header{background:#3a2433}.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:28px;letter-spacing:-.5px}
 .pill{font-size:13px;background:rgba(255,255,255,.18);border-radius:99px;padding:4px 10px;white-space:nowrap}
 .pill.live{background:var(--sun);color:#2a1a00}
 .tabs{display:flex;gap:4px;margin-top:12px}
@@ -94,7 +94,7 @@ nav.bottom{display:none}
 .shopc{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px;margin-bottom:10px;font:inherit;cursor:pointer}.shopc .sdot{width:14px;height:44px;border-radius:7px;flex:none}.shopc .sb{flex:1;display:flex;flex-direction:column;gap:2px}.shopc small{color:var(--mut);font-size:13px}.shopc .kwm{color:var(--ink)}.shopc .go{font-size:20px;color:var(--red)}.subh{font-size:15px;margin:12px 0 8px;color:var(--mut)}
 #rests{display:none!important}body.home .restonly,body.home #menu,body.home #catSel,body.home label[for=catSel],body.home #srcNote{display:none}body:not(.home) .homeonly{display:none}
 #v-order [data-help]{display:none}html[data-app=customer] [data-i=tagline]{display:none}html[data-app=customer] #aiPill{display:none!important}#offer[hidden],#support[hidden],#ticker[hidden],#chatCard[hidden]{display:none!important}
-.gate{position:fixed;inset:0;z-index:40;background:#1d1512;display:grid;place-items:center;padding:16px}.gate[hidden]{display:none}.gatein{background:var(--bg);border-radius:18px;padding:22px;width:min(420px,100%)}
+.gate{position:fixed;inset:0;z-index:40;background:#3a2433;display:grid;place-items:center;padding:16px}.gate[hidden]{display:none}.gatein{background:var(--bg);border-radius:18px;padding:22px;width:min(420px,100%)}
 .gsi{display:flex;justify-content:center;min-height:44px;margin-top:4px}.gbtn{width:100%;display:flex;align-items:center;justify-content:center;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:99px}.orl{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:12px 0 0}.orl::before,.orl::after{content:'';flex:1;border-top:1px solid var(--line)}
 .soc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.soc .chip{flex:1;min-height:44px}.lnkb{background:none;border:0;color:var(--red);font:inherit;font-weight:600;cursor:pointer;padding:8px 0}.chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:14px}.chk input{width:20px;height:20px;accent-color:var(--red);flex:none;margin-top:2px}.demo{background:#fff6d6;color:#5a4300;border-radius:10px;padding:8px 10px;font-size:13px}#au .fld input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
 html[data-app=customer] #cdbCard{display:none}
@@ -199,7 +199,7 @@ html[data-app=customer] #restBar{position:sticky;top:0;z-index:5;background:var(
 .aichat>.aimain{height:auto!important;max-height:min(620px,82vh)}.aichat>.aimain .aimsgs{min-height:170px}.aichat>.aihist p.desc{flex:0 0 240px!important;white-space:normal}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#d93a24">
+<meta name="theme-color" content="#A8233A">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -210,7 +210,7 @@ html[data-app=customer] #restBar{position:sticky;top:0;z-index:5;background:var(
 <body>
 <header>
   <div class="top">
-    <div class="brand"><svg class="kaim" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#fff"/><circle cx="25.5" cy="8.5" r="3.2" fill="#ffc23a"/><path d="M10 9v16M10 17l8-8M12.5 15l6 10" stroke="#d93a24" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg><span class="kai" aria-label="ΚΑΙ">Κ<b>ΑΙ</b></span></div>
+    <div class="brand"><svg class="kaim" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#fff"/><path d="M8 9.5h18a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5H15l-4.5 4v-4H8A2.5 2.5 0 0 1 5.5 21v-9A2.5 2.5 0 0 1 8 9.5z" fill="none" stroke="#A8233A" stroke-width="2.4" stroke-linejoin="round"/><path d="M27 3.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="#E3B04B"/><text x="17" y="20.3" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="8.6" fill="#A8233A">ΚΑΙ</text></svg><span class="kai" aria-label="ΚΑΙ">Κ<b>ΑΙ</b></span></div>
     <span class="pill" data-i="tagline"></span>
     <span class="pill" id="aiPill"></span>
     <button class="chip" id="acct" type="button"></button><div class="lang" role="group" aria-label="Language / Γλώσσα"><button data-lang="el" lang="el">ΕΛ</button><button data-lang="en" lang="en">EN</button></div>
@@ -12322,7 +12322,7 @@ function render(){const li=L(),stl=t('st');
  $('approvals').innerHTML=S.appr.length?S.appr.map(a=>`<div class="ticket"><div class="row"><b>${a.type==='price'?t('aPrice')+' · '+esc(N(a.mid)):`#${a.oid} · ${a.type==='fraud'?t('aFraud'):a.type==='safety'?t('aSafety'):t('aRefund')}`}</b><span class="price">${eur(a.amt)}</span></div><p style="margin:6px 0">${esc(whyTxt(a))}</p><div class="row" style="justify-content:flex-start"><button class="btn ok" data-ok="${a.id}">${a.type==='fraud'?t('release'):t('approve')}</button><button class="btn ghost" data-no="${a.id}">${a.type==='fraud'?t('cancelO'):t('decline')}</button></div></div>`).join(''):`<p class="empty">${t('noAppr')}</p>`;
  $('feed').innerHTML=S.log.length?S.log.slice(0,30).map(l=>`<li><time>${l.d.toLocaleTimeString(S.lang==='el'?'el-GR':'en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</time><span class="who">${AG[l.who][li]}</span><span>${esc(logTxt(l))}</span></li>`).join(''):`<li class="empty">${t('noAct')}</li>`;
  tick()}
-const plateOld=c=>`<svg viewBox="0 0 200 84" aria-hidden="true"><rect width="200" height="84" fill="${c}" opacity=".18"/><ellipse cx="100" cy="50" rx="58" ry="24" fill="#fff" opacity=".9"/><ellipse cx="100" cy="46" rx="40" ry="15" fill="${c}"/><circle cx="88" cy="42" r="6" fill="#fff" opacity=".55"/><circle cx="112" cy="47" r="4" fill="#ffc23a"/></svg>`;
+const plateOld=c=>`<svg viewBox="0 0 200 84" aria-hidden="true"><rect width="200" height="84" fill="${c}" opacity=".18"/><ellipse cx="100" cy="50" rx="58" ry="24" fill="#fff" opacity=".9"/><ellipse cx="100" cy="46" rx="40" ry="15" fill="${c}"/><circle cx="88" cy="42" r="6" fill="#fff" opacity=".55"/><circle cx="112" cy="47" r="4" fill="#E3B04B"/></svg>`;
 function tick(){const n=Date.now();trkUpd();for(const e of document.querySelectorAll('[data-prep]')){const o=S.orders.find(x=>x.id==e.dataset.prep);if(o)e.style.width=Math.max(0,Math.min(100,100-(o.tr-n)/(o.prep*10)))+'%'}
  for(const e of document.querySelectorAll('[data-road]')){const o=S.orders.find(x=>x.id==e.dataset.road);if(o)e.style.width=Math.min(100,(n-o.d0)/o.dur*100)+'%'}
  const dots=S.orders.filter(o=>o.st==='road').map(o=>{const f=R[item(o.items[0].id).r],k=o.ext?extK(o):Math.min(1,(n-o.d0)/o.dur),x=f.x+(HOME.x-f.x)*k,y=f.y+(HOME.y-f.y)*k-Math.sin(k*Math.PI)*30;
@@ -12564,11 +12564,11 @@ function gmLib(){return gmLoad||(gmLoad=new Promise((ok,no)=>{window.__amgGm=ok;
 const gmPin=(txt,bg)=>({path:'M12 0C5.4 0 0 5.4 0 12c0 9 12 24 12 24s12-15 12-24C24 5.4 18.6 0 12 0z',fillColor:bg,fillOpacity:1,strokeColor:'#fff',strokeWeight:2,scale:1.3,anchor:new google.maps.Point(12,36),labelOrigin:new google.maps.Point(12,12)});
 function trkGInit(o){const el=$('trkG');if(!el||!window.google||!google.maps)return;const r=item(o.items[0].id).r,from=o.from||GEO[r],to=o.to||(S.co&&S.co.geo)||AREA[(S.co||{}).area]||AREA['Νέα Ερυθραία'];const F={lat:from[0],lng:from[1]},T={lat:to[0],lng:to[1]};
  const map=new google.maps.Map(el,{center:F,zoom:14,disableDefaultUI:true,zoomControl:true,fullscreenControl:true,clickableIcons:false,gestureHandling:'cooperative'});
- new google.maps.Marker({map,position:F,title:R[r].n[L()],icon:gmPin('',R[r].c||'#d93a24'),label:{text:'🍽',fontSize:'14px'}});
+ new google.maps.Marker({map,position:F,title:R[r].n[L()],icon:gmPin('',R[r].c||'#A8233A'),label:{text:'🍽',fontSize:'14px'}});
  new google.maps.Marker({map,position:T,title:tt('Delivery address','Διεύθυνση παράδοσης'),icon:gmPin('','#2d4a3e'),label:{text:'🏠',fontSize:'14px'}});
- const car=new google.maps.Marker({map,position:F,title:tt('Courier','Διανομέας'),label:{text:'🛵',fontSize:'22px'},icon:{path:google.maps.SymbolPath.CIRCLE,scale:16,fillColor:'#fff',fillOpacity:1,strokeColor:'#d93a24',strokeWeight:3},visible:false,zIndex:9});
+ const car=new google.maps.Marker({map,position:F,title:tt('Courier','Διανομέας'),label:{text:'🛵',fontSize:'22px'},icon:{path:google.maps.SymbolPath.CIRCLE,scale:16,fillColor:'#fff',fillOpacity:1,strokeColor:'#A8233A',strokeWeight:3},visible:false,zIndex:9});
  const b=new google.maps.LatLngBounds();b.extend(F);b.extend(T);map.fitBounds(b,40);
- TG={id:o.id,map,car,path:[new google.maps.LatLng(F),new google.maps.LatLng(T)],line:new google.maps.Polyline({map,path:[F,T],strokeColor:'#d93a24',strokeOpacity:.35,strokeWeight:4,geodesic:true})};
+ TG={id:o.id,map,car,path:[new google.maps.LatLng(F),new google.maps.LatLng(T)],line:new google.maps.Polyline({map,path:[F,T],strokeColor:'#A8233A',strokeOpacity:.35,strokeWeight:4,geodesic:true})};
  try{new google.maps.DirectionsService().route({origin:F,destination:T,travelMode:google.maps.TravelMode.DRIVING},(res,st)=>{if(st==='OK'&&TG&&TG.id===o.id){TG.path=res.routes[0].overview_path;TG.line.setPath(TG.path);TG.line.setOptions({strokeOpacity:.8})}trkUpd()})}catch(e){}
  trkUpd()}
 function gmAlong(path,k){const g=google.maps.geometry;const d=[0];for(let i=1;i<path.length;i++){const a=path[i-1],c=path[i];d.push(d[i-1]+(g?g.spherical.computeDistanceBetween(a,c):Math.hypot(a.lat()-c.lat(),a.lng()-c.lng())))}const tot=d[d.length-1]||1,want=k*tot;let i=1;while(i<d.length-1&&d[i]<want)i++;const a=path[i-1],c=path[i],f=Math.max(0,Math.min(1,(want-d[i-1])/((d[i]-d[i-1])||1)));return {lat:a.lat()+(c.lat()-a.lat())*f,lng:a.lng()+(c.lng()-a.lng())*f}}

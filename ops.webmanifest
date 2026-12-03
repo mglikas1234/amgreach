@@ -6,8 +6,8 @@
  "start_url": "./ops.html#ops",
  "scope": "./",
  "display": "standalone",
- "background_color": "#1f3a5f",
- "theme_color": "#1f3a5f",
+ "background_color": "#3A2433",
+ "theme_color": "#3A2433",
  "icons": [
   {
    "src": "admin-192.png",

@@ -6,8 +6,8 @@
  "start_url": "./store.html",
  "scope": "./",
  "display": "standalone",
- "background_color": "#2d4a3e",
- "theme_color": "#2d4a3e",
+ "background_color": "#55652B",
+ "theme_color": "#55652B",
  "icons": [
   {
    "src": "store-192.png",

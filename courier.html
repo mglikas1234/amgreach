@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ΚΑΙ Courier</title>
 <link rel="manifest" href="courier.webmanifest">
-<meta name="theme-color" content="#1d1512">
+<meta name="theme-color" content="#E3B04B">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ΚΑΙ Courier">
 <link rel="apple-touch-icon" href="courier-192.png">
 <style>
 /* VOICE practical, outdoor-readable; IDEA a courier's dashboard in hand; PICTURE the shift switch and current job;
    COLOUR ΚΑΙ red on warm near-black; TYPE system UI, big numbers; LAYOUT one column on phone, two on desktop */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#16110f);--ink:light-dark(#1d1512,#f5ece7);--mut:light-dark(#6d625c,#b3a59d);--card:light-dark(#f6f0ec,#241c19);--line:light-dark(#e6dcd6,#3a2f2a);--red:#d93a24;--red2:light-dark(#fde6e1,#3b1d17);--ok:#1f7a3a}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16110f);--ink:light-dark(#1d1512,#f5ece7);--mut:light-dark(#6d625c,#b3a59d);--card:light-dark(#e6f3f8,#241c19);--line:light-dark(#cfe3ec,#3a2f2a);--red:#A8233A;--red2:light-dark(#fde6e1,#3b1d17);--ok:#1f7a3a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.kai{font-weight:900;letter-spacing:1px}.kai b{color:#ffc23a;font-weight:900}header{background:#1d1512;color:#fff;padding:14px max(4vw,16px);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.kai{font-weight:900;letter-spacing:1px}.kai b{color:#a8233a;font-weight:900}.kaim{vertical-align:middle;margin-right:8px}header{background:#E3B04B;color:#2a1a24;padding:14px max(4vw,16px);display:flex;justify-content:space-between;align-items:center;gap:10px}
 header b{font-size:18px}header .lg{display:flex;gap:6px}
-header button{background:none;color:#fff;border:1px solid #fff5;border-radius:10px;min-height:36px;padding:4px 10px;font:inherit;cursor:pointer}header button.on{background:#fff;color:#1d1512}
+header button{background:none;color:#2a1a24;border:1px solid #2a1a2466;border-radius:10px;min-height:36px;padding:4px 10px;font:inherit;cursor:pointer}header button.on{background:#2a1a24;color:#fff}
 main{max-width:1100px;margin:0 auto;padding:18px max(4vw,16px) 40px}
 h1{font-size:28px;line-height:1.1;margin:6px 0 6px}h2{font-size:19px;margin:0 0 10px}
 .sub{color:var(--mut);margin:0 0 18px}.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px}
@@ -41,7 +41,7 @@ h1{font-size:28px;line-height:1.1;margin:6px 0 6px}h2{font-size:19px;margin:0 0 
 </style>
 </head>
 <body>
-<header><b><span class="kai" aria-label="ΚΑΙ">Κ<b>ΑΙ</b></span> · <span data-i="brand"></span></b><span class="lg"><button data-lang="el">ΕΛ</button><button data-lang="en">EN</button></span></header>
+<header><b><svg class="kaim" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#3A2433"/><path d="M8 9.5h18a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5H15l-4.5 4v-4H8A2.5 2.5 0 0 1 5.5 21v-9A2.5 2.5 0 0 1 8 9.5z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M27 3.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="#E3B04B"/><text x="17" y="20.3" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="8.6" fill="#fff">ΚΑΙ</text></svg><span class="kai" aria-label="ΚΑΙ">Κ<b>ΑΙ</b></span> · <span data-i="brand"></span></b><span class="lg"><button data-lang="el">ΕΛ</button><button data-lang="en">EN</button></span></header>
 <main id="app"></main>
 <script src="config.js"></script>
 <script src="sync.js"></script>
