@@ -12042,7 +12042,7 @@ const ALL=Object.keys(ALN),FEE=1.9,COST=2.5,NAMES=['Sofia','Yannis','Maria','Kos
 const P=[{id:'fw',n:'FastWheels',fee:3.9,slow:2,on:false},{id:'bb',n:'BoxBike Couriers',fee:3.2,slow:4,on:false}];
 try{S.areas=JSON.parse(localStorage.getItem('amg-areas'))||[]}catch(e){S.areas=[]}if(!Array.isArray(S.areas))S.areas=[];S.area=S.areas[0]||'';S.kws=[];S.menuAll=false;
 Object.assign(S,{basket:[],orders:[],al:new Set(),rest:'all',chat:[{role:'assistant',k:'greet'}],sup:[{role:'assistant',k:'supGreet'}],log:[],appr:[],cour:[{id:'c1',n:'Eleni',s:'idle',k:'piato'},{id:'c2',n:'Nikos',s:'idle',k:'piato'}],lv:{support:'L3',fraud:'L2'},autoK:true,st:{auto:0,human:0,onTime:0,late:0},seq:1040,ai:null,busy:false,sbusy:false,offer:null,promo:0,cnt:{p:0,d:0,lastD:0},del:{piato:0,rest:0,partner:0,cost:0},ser:[],rushing:false});
-const $=id=>document.getElementById(id),item=id=>M.find(m=>m.id===id),N=id=>{const m=item(id);return m?m.n[L()]:id},RN=k=>R[k].n[L()],AL=a=>a.map(x=>ALN[x]?ALN[x][L()]:x).join(', ');
+const $=id=>document.getElementById(id),item=id=>{if(typeof id==='string'&&id.includes('~'))return optItem(id);return M.find(m=>m.id===id)},N=id=>{const m=item(id);return m?m.n[L()]:id},RN=k=>R[k].n[L()],AL=a=>a.map(x=>ALN[x]?ALN[x][L()]:x).join(', ');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clash=m=>[];
 const CN=cr=>!cr?'':cr.k==='app'?cr.n:cr.k==='rest'?t('riderOf',RN(cr.r)):cr.k==='partner'?t('riderOf',P.find(p=>p.id===cr.p).n):cr.n;
@@ -12085,11 +12085,35 @@ const logTxt=l=>LG[l.k][L()](...l.a);
 
 // ================= basket =================
 function add(id,qty=1,by){const m=item(id);if(!m)return {ok:false,error:'?'};
+ if(m.opt&&m.opt.length&&!String(id).includes('~')){if(by)return add(optDefault(m),qty,by);if(m.so)return {ok:false,error:t('whySold')};optOpen(m,qty);return {ok:true,pending:true}}
  if(m.so)return {ok:false,error:t('whySold')};const c=clash(m);
  if(c[0]==='?'){log('ord','blockedU',id);return {ok:false,error:t('whyUnk')}}
  if(c.length){log('ord','blocked',id,c);return {ok:false,error:t('whyAl',AL(c))}}
  const cur=S.basket.length?item(S.basket[0].id).r:null;if(cur&&cur!==m.r){if(!by)oneShop(id,qty);return {ok:false,error:tt('Your basket has items from ','Το καλάθι έχει προϊόντα από ')+R[cur].n[L()]+tt('. One order is from one shop.','. Κάθε παραγγελία είναι από ένα κατάστημα.')}}
  const b=S.basket.find(x=>x.id===id);b?b.q+=qty:S.basket.push({id,q:qty});if(by)log('ord','added',qty,id);render();return {ok:true,basket:S.basket.map(x=>x.q+' × '+N(x.id))}}
+
+/* ================= Product options (set by the shop): e.g. coffee sugar and milk, what goes in a pita ================= */
+const optCache={};
+function optParse(id){const [b,code]=String(id).split('~');const sel=(code||'').split('.').map(g=>g===''?[]:g.split(',').map(Number));return {b,sel}}
+function optItem(id){const {b,sel}=optParse(id),m=M.find(x=>x.id===b);if(!m)return undefined;const key=id+'|'+(m.optJ||'')+'|'+m.p+'|'+(m.so?1:0);if(optCache[id]&&optCache[id].k===key)return optCache[id].v;
+ let add=0;const lab=[[],[]];(m.opt||[]).forEach((g,gi)=>{const cs=(sel[gi]||[]).filter(ci=>g.ch&&g.ch[ci]);const allDef=g.t==='many'&&g.ch.every((c,ci)=>!!c.d===cs.includes(ci));
+  cs.forEach(ci=>{add+=+g.ch[ci].p||0});if(g.t==='many'){if(!allDef){const off=g.ch.map((c,ci)=>c.d&&!cs.includes(ci)?ci:-1).filter(i=>i>=0),on=cs.filter(ci=>!g.ch[ci].d);for(const L1 of [0,1]){const parts=[];if(on.length)parts.push((L1?'με ':'with ')+on.map(ci=>g.ch[ci].n).join(', '));if(off.length)parts.push((L1?'χωρίς ':'without ')+off.map(ci=>g.ch[ci].n).join(', '));if(parts.length)lab[L1].push(parts.join(' · '))}}}
+  else if(cs.length)for(const L1 of [0,1])lab[L1].push(g.ch[cs[0]].n)});
+ const v=Object.assign({},m,{id,base:b,p:Math.round((m.p+add)*100)/100,n:[m.n[0]+(lab[0].length?' ('+lab[0].join('; ')+')':''),m.n[1]+(lab[1].length?' ('+lab[1].join('; ')+')':'')],opt:null});optCache[id]={k:key,v};return v}
+function optDefault(m){return m.id+'~'+(m.opt||[]).map(g=>g.t==='many'?g.ch.map((c,ci)=>c.d?ci:-1).filter(i=>i>=0).join(','):String(Math.max(0,g.ch.findIndex(c=>c.d)))).join('.')}
+let OPT=null;
+function optOpen(m,qty){OPT={m,qty:qty||1,sel:(m.opt||[]).map(g=>g.t==='many'?g.ch.map((c,ci)=>c.d?ci:-1).filter(i=>i>=0):(g.ch.findIndex(c=>c.d)>=0?[g.ch.findIndex(c=>c.d)]:[])),err:''};optDraw()}
+function optDraw(){let d=$('optSheet');if(!d){d=document.createElement('div');d.id='optSheet';d.className='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','optH');document.body.appendChild(d)}
+ if(!OPT){d.hidden=true;return}const m=OPT.m,li=L();let add=0;(m.opt||[]).forEach((g,gi)=>(OPT.sel[gi]||[]).forEach(ci=>{add+=+((g.ch[ci]||{}).p)||0}));const unit=m.p+add;
+ d.hidden=false;d.innerHTML=`<div class="sheetin" style="max-width:480px;max-height:88vh;overflow:auto"><h2 id="optH" style="margin:0 0 2px">${esc(m.n[li])}</h2><p class="desc" style="margin:0 0 10px">${esc(R[m.r].n[li])} · ${eur(m.p)}</p>
+ ${(m.opt||[]).map((g,gi)=>`<fieldset class="fs" style="margin:0 0 12px"><legend><b>${esc(g.n)}</b> <small class="desc">${g.t==='many'?tt('choose any','επιλέξτε όσα θέλετε'):tt('choose one','επιλέξτε ένα')}${g.req&&g.t!=='many'?' · '+tt('required','υποχρεωτικό'):''}</small></legend>${g.ch.map((c,ci)=>`<label class="chk" style="display:flex;align-items:center;gap:10px;min-height:44px;margin:0"><input type="${g.t==='many'?'checkbox':'radio'}" name="og${gi}" data-og="${gi}" data-oc="${ci}" ${(OPT.sel[gi]||[]).includes(ci)?'checked':''} style="width:20px;height:20px"><span style="flex:1">${esc(c.n)}</span>${+c.p?`<small>+${eur(+c.p)}</small>`:''}</label>`).join('')}</fieldset>`).join('')}
+ <p class="err" role="alert">${esc(OPT.err)}</p><div class="row" style="gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span class="bq"><button type="button" data-oq="-1" aria-label="${esc(tt('One less','Ένα λιγότερο'))}">−</button><b>${OPT.qty}</b><button type="button" data-oq="1" aria-label="${esc(tt('One more','Ένα ακόμη'))}">+</button></span><button type="button" class="btn" data-ook="1" style="flex:1">${tt('Add','Προσθήκη')} · ${eur(unit*OPT.qty)}</button></div><p style="margin:10px 0 0;text-align:center"><button type="button" class="lnkb" data-ocx="1">${tt('Cancel','Ακύρωση')}</button></p></div>`}
+document.addEventListener('change',e=>{const el=e.target;if(!OPT||el.dataset.og==null)return;const gi=+el.dataset.og,ci=+el.dataset.oc,g=OPT.m.opt[gi];if(g.t==='many'){const a=new Set(OPT.sel[gi]||[]);el.checked?a.add(ci):a.delete(ci);OPT.sel[gi]=[...a].sort((x,y)=>x-y)}else OPT.sel[gi]=[ci];OPT.err='';optDraw()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-oq],[data-ook],[data-ocx]');if(!b||!OPT)return;
+ if(b.dataset.oq){OPT.qty=Math.max(1,Math.min(20,OPT.qty+ +b.dataset.oq));return optDraw()}if(b.dataset.ocx){OPT=null;return optDraw()}
+ const m=OPT.m,miss=(m.opt||[]).findIndex((g,gi)=>g.req&&g.t!=='many'&&!(OPT.sel[gi]||[]).length);if(miss>=0){OPT.err=tt('Please choose: ','Επιλέξτε: ')+m.opt[miss].n;return optDraw()}
+ const id=m.id+'~'+(m.opt||[]).map((g,gi)=>(OPT.sel[gi]||[]).join(',')).join('.'),q=OPT.qty;OPT=null;optDraw();const r=add(id,q);if(r&&!r.ok&&r.error)toast(r.error);else toast(tt('Added to the basket','Προστέθηκε στο καλάθι'))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&OPT){OPT=null;optDraw()}});
 /* One order = one shop. Adding from another shop asks whether to start a new basket. */
 function oneShop(id,qty){const m=item(id),cur=item(S.basket[0].id).r,li=L();let d=document.getElementById('oneShop');if(!d){d=document.createElement('div');d.id='oneShop';d.className='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','oneShopH');document.body.appendChild(d)}
  d.innerHTML=`<div class="sheetin" style="max-width:440px"><h2 id="oneShopH" style="margin:0 0 8px">${esc(tt('One shop per order','Ένα κατάστημα ανά παραγγελία'))}</h2><p>${esc(tt('Your basket has items from ','Το καλάθι σας έχει προϊόντα από '))}<b>${esc(R[cur].n[li])}</b>. ${esc(tt('Each order comes from one shop.','Κάθε παραγγελία γίνεται από ένα κατάστημα.'))}</p><p class="desc">${esc(tt('Start a new basket with ','Θέλετε νέο καλάθι με '))}<b>${esc(m.n[li])}</b> ${esc(tt('from ','από '))}<b>${esc(R[m.r].n[li])}</b>${li?';':'?'}</p><div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-start"><button class="btn" id="osNew">${esc(tt('Empty basket and add','Άδειασμα καλαθιού και προσθήκη'))}</button><button class="btn ghost" id="osKeep">${esc(tt('Keep my basket','Κρατάω το καλάθι μου'))}</button></div></div>`;
@@ -12104,7 +12128,7 @@ const discDeal=r=>{const d=dealOf(r,'pct');return d?Math.round(gsub(S.basket,r)*
 
 /* ================= 1+1 offers (shops set them; ΚΑΙ can target customer groups) ================= */
 const BOGOW={all:['All customers','Όλοι οι πελάτες'],members:['Members (permanent account)','Μέλη (μόνιμος λογαριασμός)'],silver:['Silver and Gold members','Μέλη Ασημένιο και Χρυσό'],gold:['Gold members','Μέλη Χρυσό'],new:['New customers (first order)','Νέοι πελάτες (πρώτη παραγγελία)']};
-function bogoRule(id){const m=item(id);if(!m)return null;const L1=((loyState().b.bogo||{})[m.r]||[]);const x=L1.find(y=>y.id===id);if(!x||(x.until&&Date.now()>x.until))return null;return x}
+function bogoRule(id){const m=item(id);if(!m)return null;const L1=((loyState().b.bogo||{})[m.r]||[]);const bid=String(id).split('~')[0],x=L1.find(y=>y.id===bid);if(!x||(x.until&&Date.now()>x.until))return null;return x}
 function bogoOk(x){if(!x)return false;if(x.who==='all')return true;const u=me();if(x.who==='new'){if(!u)return true;const P=profOf(u.id,loyState().b);return !P.n}const lu=loyMe();if(!lu)return false;if(x.who==='members')return true;const ti=ptsOf(lu.id).ti;return x.who==='silver'?ti>=1:ti===2}
 const bogoOf=id=>{const x=bogoRule(id);return x&&bogoOk(x)?x:null};
 const bogoTag=m=>{const x=bogoRule(m.id);if(!x)return '';const ok=bogoOk(x);return ` <span class="bogo${ok?'':' off'}" title="${esc(tt('Buy one, get one free','Αγοράζετε ένα, το δεύτερο δωρεάν'))}">🎁 1+1${x.who!=='all'?' · '+esc(x.who==='new'?tt('new customers','νέοι πελάτες'):x.who==='members'?tt('members','μέλη'):x.who==='silver'?TIERI[1]+'+':TIERI[2]):''}</span>`};
@@ -12161,7 +12185,7 @@ function busSync(){const b=bus.read();let ch=false;{const bj=JSON.stringify([b.b
  {const c=b.cats||{};if(JSON.stringify(c)!==JSON.stringify(CATS)){CATS=c;ch=true}}
  {const md=b.media||{};for(const m of M){if(m.img0===undefined)m.img0=m.img||null;const im=md[m.id]||m.img0;if(im!==(m.img||null)){m.img=im||undefined;ch=true}}}
  {const ofs=Object.values(b.offers||{}).flat(),ids=new Set(ofs.map(o=>o.id));for(let i=M.length-1;i>=0;i--)if(M[i].of&&!ids.has(M[i].id)){M.splice(i,1);ch=true}for(const o of ofs){let m=M.find(x=>x.id===o.id);const d=[o.d[0],o.d[1]];if(!m){m={id:o.id,r:o.r,of:true,c:['Offers','Προσφορές'],n:o.n,d,p:o.p,al:null,t:['offer'],prep:o.prep||12,k:[...new Set([norm(o.n[0]),norm(o.n[1]),'προσφορα','offer'])],img:o.img||undefined};const at=M.findIndex(x=>x.r===o.r);M.splice(at<0?M.length:at,0,m);ch=true}else if(m.p!==o.p||m.n[1]!==o.n[1]||(m.img||'')!==(o.img||'')){m.n=o.n;m.d=d;m.p=o.p;m.p0=o.p;m.img=o.img||undefined;m.img0=m.img||null;ch=true}}}
- {const mo=b.menu||{},sh=b.shops||{};for(const m of M){if(m.p0==null)m.p0=m.p;if(m.so0==null)m.so0=!!m.so;const v=mo[m.id]||{},cl=sh[m.r]&&sh[m.r].open===false,so=m.so0||!!v.so||cl,p=v.p!=null?v.p:m.p0;if(so!==!!m.so||p!==m.p){m.so=so;m.p=p;ch=true}}}
+ {const mo=b.menu||{},sh=b.shops||{};for(const m of M){if(m.p0==null)m.p0=m.p;if(m.so0==null)m.so0=!!m.so;const v=mo[m.id]||{},cl=sh[m.r]&&sh[m.r].open===false,so=m.so0||!!v.so||cl,p=v.p!=null?v.p:m.p0;if(so!==!!m.so||p!==m.p){m.so=so;m.p=p;ch=true}const oj=v.opt&&v.opt.length?JSON.stringify(v.opt):'';if(oj!==(m.optJ||'')){m.optJ=oj;m.opt=oj?v.opt:null;ch=true}}}
  for(const o of S.orders){if(!o.bid)continue;const x=b.orders[o.bid];if(!x)continue;
   if(x.k==='cooking'&&!x.auto&&o.st==='sent'){o.st='preparing';o.byStore=true;o.tr=Date.now()+(x.prep||o.prep)*1000;log('kit','accepted',o.id,x.prep||o.prep);assign(o);ch=true}
   if(x.k==='cooking'&&o.byStore&&x.prep)o.tr=(x.kt||Date.now())+x.prep*1000;
