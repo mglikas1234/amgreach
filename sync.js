@@ -25,7 +25,7 @@
     o = o || {};
     if (col === 'orders') {
       const c = o.courier ? String(o.courier) : '';
-      return { uid: o.fuid || null, shop: o.r || null, cru: c ? (c.startsWith('p_') ? c.slice(2) : 'x') : null, job: !c && !o.own && ['preparing', 'ready'].includes(o.st) && !o.pick };
+      return { uid: o.fuid || null, shop: o.r || null, cru: c ? (c.startsWith('p_') ? c.slice(2) : 'x') : null, job: !c && !o.own && ['preparing', 'ready'].includes(o.st) && !o.pick && (o.k === 'ready' || (o.k === 'cooking' && o.call !== 'ready')) };
     }
     if (col === 'users' || col === 'pts' || col === 'inbox' || col === 'chats' || col === 'chatops') return { fuid: fu(id) };
     if (col === 'schats' || col === 'schatops') { const [a, b] = String(id).split('~'); return { fuid: fu(a), shop: b || null }; }
