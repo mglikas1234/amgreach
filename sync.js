@@ -148,10 +148,12 @@
     }
   }
   async function whoAmI(user) {
-    S.user = user || null; S.role = null; S.shop = null;
+    S.user = user || null; S.role = null; S.shop = null; S.mgr = false;
     if (user) {
       try { if (user.emailVerified && user.email) { const a = await S.db.collection('amg_admins').doc(user.email.toLowerCase()).get(); if (a.exists) S.role = 'admin'; } } catch (e) {}
       if (!S.role) { try { const r = await S.db.collection('amg_roles').doc(user.uid).get(); if (r.exists) { const d = r.data(); S.role = d.role; S.shop = d.shop || null; } } catch (e) {} }
+      S.mgr = S.role === 'store' && S.shop === '*';
+      if (S.mgr) { try { S.shop = localStorage.getItem('amg-mgr-shop') || null; } catch (e) { S.shop = null; } }
     }
     S._roleKnown = true; S.seq = (S.seq || 0) + 1;
     ev('amg-auth', { user: S.user, role: S.role, shop: S.shop });
@@ -168,6 +170,8 @@
     })());
   };
   S.auth = async () => (await S.fb()).auth();
+  /* A store manager (shop '*') works on one shop at a time and can switch. */
+  S.pickShop = code => { if (!S.mgr) return; S.shop = code || null; try { code ? localStorage.setItem('amg-mgr-shop', code) : localStorage.removeItem('amg-mgr-shop'); } catch (e) {} ev('amg-auth', { user: S.user, role: S.role, shop: S.shop, mgr: true }); subscribe(); };
   /* Resolves with the role after the next sign-in change (or now, when nothing is pending). */
   S.nextRole = () => new Promise(ok => { const f = e => { document.removeEventListener('amg-auth', f); ok(e.detail.role); }; document.addEventListener('amg-auth', f); setTimeout(() => ok(S.role), 8000); });
   // waits for the data of the NEXT sign-in (not for a load that was already running)
