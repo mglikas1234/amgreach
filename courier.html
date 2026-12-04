@@ -154,7 +154,7 @@ function viewIn(c){const b=bus.read(),j=myJob(b),done=Object.values(b.orders).fi
  if(c.st==='rejected')return head+`<div class="card"><p>${t('stRej')}</p></div>${foot(c)}`;
  if(c.st==='paused')return head+`<div class="card"><p>${t('stPaused')}</p></div>${foot(c)}`;
  if(c.st==='invited')return head+`<div class="card"><p>${t('stInv')}</p><label class="chk"><input type="checkbox" id="invCons">${t('cons')}</label><label class="chk"><input type="checkbox" id="invTerms">${t('terms')}</label><p class="err" id="invErr"></p><button class="btn" id="invOk">${t('accept')}</button></div>${foot(c)}`;
- const jobs=Object.values(b.orders).filter(o=>['preparing','ready'].includes(o.st)&&!o.courier).sort((a,b)=>a.t-b.t),pos=c.loc?[c.loc.lat,c.loc.lng]:AREA[c.area];
+ const jobs=Object.values(b.orders).filter(o=>['preparing','ready'].includes(o.st)&&!o.courier&&!o.own).sort((a,b)=>a.t-b.t),pos=c.loc?[c.loc.lat,c.loc.lng]:AREA[c.area];
  return head+`<div class="shift"><div><b>${c.shift?t('shiftOn'):t('shiftOff')}</b><br><small>${c.shift&&c.loc?esc(c.loc.src==='gps'?t('gps'):t('sim'))+` · ${c.loc.lat.toFixed(5)}, ${c.loc.lng.toFixed(5)}`:t('shiftNote')}</small></div><button class="sw" id="sw" role="switch" aria-checked="${!!c.shift}" aria-label="${t('shiftOn')}" ${c.consent?'':'disabled'}></button></div>
  ${c.consent?'':`<p class="err">${t('revokeNote')}</p>`}
  <div class="grid"><div>${j?`<div class="card"><h2>${t('cur')} · #${j.oid}</h2><p><b>${esc(j.rest)}</b><br><span class="desc">${esc(j.restA)}</span></p><p>→ <b>${esc(j.addr)}</b>${j.cname?`<br><span class="desc">${esc(j.cname)}</span>`:''}</p><p class="desc">${esc(j.items)}</p>
