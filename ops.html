@@ -12982,7 +12982,30 @@ function tmFill(tpl,x){const li=1,P=x.P,u=x.u,fav=($('tmShop').value||(P.shops[0
 /* Admin: shop sign-ins (each shop gets its own email and private password; stored in Firebase, not here) */
 let STA={list:null,msg:'',shop:'',busy:false};
 async function staLoad(){if(!SYNC()||AMGSync.role!=='admin')return;try{STA.list=await AMGSync.listStores()}catch(e){STA.list=[];STA.msg=tt('Could not read the shop accounts.','Δεν διαβάστηκαν οι λογαριασμοί καταστημάτων.')}staRender()}
-function staRender(){if(APP==='customer'||!$('staCard'))return;const li=L();
+
+/* Admin: accounts for every shop in one go, with a private password each, and a list to send to the shops */
+const BLK={busy:false,msg:'',stop:false};
+const blkGet=()=>{try{return JSON.parse(localStorage.getItem('amg-sta-bulk')||'{}')}catch(e){return {}}};
+const blkSet=o=>{try{localStorage.setItem('amg-sta-bulk',JSON.stringify(o))}catch(e){}};
+function blkPw(){const A='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(10);crypto.getRandomValues(r);return [...r].map(x=>A[x%A.length]).join('')}
+function blkRender(){let el=$('staBulk');const st=$('staCard');if(!st||APP==='customer')return;if(!el){el=document.createElement('div');el.id='staBulk';el.className='card';el.style.marginBottom='16px';st.after(el)}
+ if(!SYNC()||AMGSync.role!=='admin'){el.hidden=true;return}el.hidden=false;const li=L(),done=blkGet(),shops=Object.keys(R).filter(k=>!R[k].nomenu),left=shops.filter(k=>!done[k]);
+ el.innerHTML=`<h2 style="margin:0 0 4px">📨 ${tt('Accounts for all shops','Λογαριασμοί για όλα τα καταστήματα')}</h2><p class="desc">${tt('Creates for every shop its own login (shop-code@stores.mykai.food) with a private random password, and gives you the list to send to the shops. The list stays only on this device until you delete it.','Δημιουργεί για κάθε κατάστημα δικό του email σύνδεσης (κωδικός-καταστήματος@stores.mykai.food) με ιδιωτικό τυχαίο κωδικό, και σας δίνει τη λίστα για να τη στείλετε στα καταστήματα. Η λίστα μένει μόνο σε αυτή τη συσκευή μέχρι να τη διαγράψετε.')}</p>
+ <p><b>${Object.keys(done).length}</b> / ${shops.length} ${tt('shops have their login','καταστήματα έχουν στοιχεία σύνδεσης')}</p>
+ <div class="row" style="gap:8px;flex-wrap:wrap">${left.length?`<button class="btn" id="blkGo" ${BLK.busy?'disabled':''}>${BLK.busy?tt('Creating…','Δημιουργία…'):tt(`Create the ${left.length} missing`,`Δημιουργία για τα ${left.length} που λείπουν`)}</button>`:''}${BLK.busy?`<button class="chip" id="blkStop">${tt('Stop','Διακοπή')}</button>`:''}${Object.keys(done).length?`<button class="btn ghost" id="blkCsv">⤓ ${tt('Download the list (Excel/CSV)','Λήψη λίστας (Excel/CSV)')}</button><button class="chip" id="blkClr">${tt('Delete the list from this device','Διαγραφή λίστας από τη συσκευή')}</button>`:''}</div>
+ <p class="desc" role="status" style="margin:8px 0 0">${esc(BLK.msg)}</p>`}
+async function blkRun(){if(BLK.busy)return;BLK.busy=true;BLK.stop=false;BLK.msg='';blkRender();const done=blkGet(),shops=Object.keys(R).filter(k=>!R[k].nomenu&&!done[k]);let n=0;
+ for(const k of shops){if(BLK.stop)break;const em=(k.toLowerCase().replace(/[^a-z0-9]/g,'')||'shop')+'@stores.mykai.food',pw=blkPw();
+  try{await AMGSync.makeStore(em,pw,k);done[k]={em,pw,t:Date.now()};blkSet(done);n++;BLK.msg=tt(`Created ${n}…`,`Δημιουργήθηκαν ${n}…`);blkRender()}
+  catch(x){const c=(x&&x.code)||'';if(c==='auth/email-already-in-use'){done[k]={em,pw:'',t:Date.now(),old:1};blkSet(done);continue}
+   BLK.msg=/too-many|quota/.test(c)?tt(`Firebase paused new accounts for a while (${n} made now). Tap again in about an hour to continue.`,`Το Firebase σταμάτησε προσωρινά τις νέες εγγραφές (δημιουργήθηκαν ${n} τώρα). Πατήστε ξανά σε περίπου μία ώρα για να συνεχίσει.`):tt('Stopped: ','Διακοπή: ')+c;break}
+  await new Promise(r=>setTimeout(r,400))}
+ BLK.busy=false;if(!BLK.msg||/^Created|^Δημιουργήθηκαν/.test(BLK.msg))BLK.msg=tt(`Done: ${n} new accounts.`,`Έτοιμο: ${n} νέοι λογαριασμοί.`);STA.list=null;blkRender();staRender()}
+function blkCsv(){const done=blkGet(),li=L(),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=[[tt('Shop','Κατάστημα'),tt('Address','Διεύθυνση'),tt('Area','Περιοχή'),'Email',tt('Password','Κωδικός'),tt('Store app','Εφαρμογή καταστήματος')]];
+ for(const k of Object.keys(done).sort((a,c)=>R[a]&&R[c]?R[a].n[li].localeCompare(R[c].n[li]):0)){const d=done[k],r=R[k]||{n:[k,k],a:['','']};rows.push([r.n[li],r.a[li],ZONE[k]||'',d.em,d.pw||tt('(already existed: set in the shop list above)','(υπήρχε ήδη)'),'https://mykai.food/store.html#'+k])}
+ const csv='﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='KAI-logariasmoi-katastimaton.csv';a.click()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#blkGo,#blkStop,#blkCsv,#blkClr');if(!b)return;if(b.id==='blkGo')return blkRun();if(b.id==='blkStop'){BLK.stop=true;BLK.msg=tt('Stopping…','Διακοπή…');return blkRender()}if(b.id==='blkCsv')return blkCsv();if(b.id==='blkClr'){if(BLK.clr){blkSet({});BLK.clr=false;BLK.msg=tt('The list was deleted from this device. The accounts still exist.','Η λίστα διαγράφηκε από τη συσκευή. Οι λογαριασμοί υπάρχουν κανονικά.')}else{BLK.clr=true;BLK.msg=tt('Tap again to delete the list. Download it first: the passwords cannot be seen again.','Πατήστε ξανά για διαγραφή. Κατεβάστε πρώτα τη λίστα: οι κωδικοί δεν φαίνονται ξανά.')}blkRender()}});
+function staRender(){if(APP==='customer'||!$('staCard'))return;const li=L();setTimeout(blkRender,0);
  if(!SYNC()){setH('staCard',`<h2 style="margin:0 0 4px">🔐 ${tt('Shop accounts','Λογαριασμοί καταστημάτων')}</h2><p class="desc" style="margin:0">${tt('On the live site, here you give each shop its own email and private password.','Στο ζωντανό site, εδώ δίνετε σε κάθε κατάστημα δικό του email και ιδιωτικό κωδικό.')}</p>`);return}
  if(AMGSync.role!=='admin'){setH('staCard','');return}
  if(STA.list===null){STA.list=[];staLoad()}
