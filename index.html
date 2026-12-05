@@ -13177,6 +13177,8 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 setInterval(()=>{const c=document.querySelector('#aiKw .aochips');if(!c||c.matches(':hover')||c._hold||document.hidden)return;const max=c.scrollWidth-c.clientWidth;if(max<8)return;c.scrollTo({left:c.scrollLeft>=max-4?0:Math.min(max,c.scrollLeft+160),behavior:'smooth'})},3500);
 document.addEventListener('touchstart',e=>{const c=e.target.closest&&e.target.closest('.aochips');if(c){c._hold=true;clearTimeout(c._ht);c._ht=setTimeout(()=>{c._hold=false},8000)}},{passive:true});
 addEventListener('hashchange',route);setInterval(()=>{try{chTick()}catch(e){}},3000);route();applyLang();
+/* Deep link to one shop: https://mykai.food/?k=<shop code> opens that shop's menu */
+(function(){let k='';try{k=new URLSearchParams(location.search).get('k')||''}catch(e){}if(!k||APP!=='customer')return;let n=0;const go=()=>{if(typeof R!=='undefined'&&R[k]){S.rest=k;S.cat='';S.menuAll=true;render();const rb=$('restBar');if(rb)rb.scrollIntoView({block:'start'});return}if(++n<40)setTimeout(go,250)};setTimeout(go,300)})();
 try{window.claude&&window.claude.use('sample').then(s=>{if(s){S.ai=s;applyAI()}}).catch(()=>{})}catch(e){}
 }
 </script>
