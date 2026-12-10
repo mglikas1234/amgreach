@@ -17,7 +17,10 @@ header b{font-size:18px;letter-spacing:.3px}header b span{color:var(--gold)}head
 header button{background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:5px 10px;font:inherit;cursor:pointer}
 header button.on{background:#fff;color:var(--plum)}#st{font-size:13px;opacity:.85}
 main{display:grid;grid-template-columns:minmax(340px,460px) 1fr;gap:16px;padding:16px;max-width:1500px;margin:0 auto}
-@media(max-width:900px){main{grid-template-columns:1fr}#mapWrap{height:340px!important;position:static!important}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:10px;gap:0}#mapWrap{height:300px!important;position:static!important;margin-bottom:14px}
+ header{padding:8px 10px;gap:8px}#st{display:none}header b{font-size:16px}#toOps{display:none}.card{padding:13px}
+ .three{grid-template-columns:1fr 1fr}.three label:last-child{grid-column:1/-1}.node .k{font-size:10px}.tree ul{padding-left:12px;margin-left:8px}
+ input,select,textarea{font-size:16px!important}}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
 .card h2{margin:0 0 4px;font-size:17px}.card h2 i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--plum);color:#fff;font-style:normal;font-size:13px;margin-right:8px}
 .desc{color:var(--mut);margin:0 0 12px;font-size:14px}
@@ -125,7 +128,7 @@ const DEF=()=>({v:1,country:'GR',currency:'EUR',dial:'30',lang:'el',center:[38.0
 const T={en:{title:'Setup',toOps:'Admin console',loginH:'Admin sign-in',loginD:'Only KAI administrators can change the country and delivery areas.',email:'Admin email',pw:'Password',signIn:'Sign in',notAdmin:'This account is not a KAI administrator.',badLogin:'Wrong email or password.',
  s1:'Country',s1d:'Sets the currency, phone code and starting language for all KAI apps.',country:'Country',cur:'Currency (ISO code)',dial:'Phone code',lang:'Starting language',exPrice:'Price example',exPhone:'Phone example',
  s2:'Areas',s2d:'Build the map of where KAI operates: regions, cities and neighbourhoods. Customers choose from the active areas that have no active sub-areas below them (the delivery zones).',region:'Region',city:'City',hood:'Neighbourhood',bulk:'Add many…',bulkD:'One name per line. They are added under the selected city (or region) and placed on the map automatically when possible.',bulkGo:'Add these',
- edH:'Selected area',edEmpty:'Select an area in the list, or add one.',type:'Type',parent:'Inside',none:'— top level —',name:'Name (as locals write it)',nameEn:'English name',find:'Find on the map',search:'Search',lat:'Latitude',lng:'Longitude',clickMap:'Tip: click on the map to set the centre of the selected area.',radius:'Delivery radius',active:'Active (customers can choose it)',del:'Delete area',
+ edH:'Selected area',edEmpty:'Select an area in the list, or add one.',type:'Type',parent:'Inside',none:'— top level —',name:'Name (as locals write it)',nameEn:'English name',find:'Find on the map',search:'Search',lat:'Latitude',lng:'Longitude',clickMap:'Tip: tap or click the map to set the centre of the selected area.',radius:'Delivery radius',active:'Active (customers can choose it)',del:'Delete area',
  s3:'Review and save',s3d:'These are the delivery zones customers will see. Saving publishes the setup to every KAI app (customer, store, courier and admin).',zone:'Delivery zone',within:'Inside',r:'Radius',save:'Save and publish',exp:'Export file',imp:'Import file',reset:'Back to Kifisia setup',
  zones:n=>`${n} delivery zone${n===1?'':'s'}`,noZones:'No delivery zones yet. Add a city or neighbourhood with a map position.',savedAt:t=>'Saved and published at '+t+'. Open apps update automatically.',confirmReset:'Replace the current setup with the original Kifisia setup?',confirmDel:n=>`Delete “${n}” and everything inside it?`,
  eName:'Give the area a name.',eDup:'Two delivery zones have the same name: ',ePos:'Set a map position (search, type, or click the map): ',eNoZone:'Add at least one active delivery zone with a map position.',eCur:'Currency must be a 3-letter ISO code, e.g. GBP.',eDial:'Phone code must be 1–4 digits.',
@@ -187,7 +190,7 @@ $('bulkGo').onclick=async()=>{const names=$('bulkT').value.split(/\n/).map(x=>x.
   const r=await geo(a.name+(ctx?', '+ctx:''),1);if(r&&r[0]){a.lat=+(+r[0].lat).toFixed(5);a.lng=+(+r[0].lon).toFixed(5);placed++;touch()}await new Promise(o=>setTimeout(o,1100))}
  $('bulkSt').textContent=t('bulkDone',made.length,placed);$('bulkT').value=''};
 
-function select(id,pan){SEL=id;drawTree();drawEd();drawMap();const a=byId(id);if(pan&&MAP&&a&&hasPos(a))MAP.flyTo([+a.lat,+a.lng],a.type==='region'?10:a.type==='city'?12:14,{duration:.5})}
+function select(id,pan){SEL=id;drawTree();drawEd();drawMap();if(pan&&matchMedia('(max-width:900px)').matches)$('mapWrap').scrollIntoView({behavior:'smooth',block:'start'});const a=byId(id);if(pan&&MAP&&a&&hasPos(a))MAP.flyTo([+a.lat,+a.lng],a.type==='region'?10:a.type==='city'?12:14,{duration:.5})}
 function drawEd(){const a=byId(SEL);$('edEmpty').classList.toggle('hide',!!a);$('edForm').classList.toggle('hide',!a);if(!a)return;
  const TNm=TN();for(const o of $('eType').options)o.textContent=TNm[o.value];$('eType').value=a.type;
  const desc=new Set();(function walk(id){for(const k of kids(id)){desc.add(k.id);walk(k.id)}})(a.id);
@@ -257,7 +260,7 @@ $('reset').onclick=()=>{if(!confirm(t('confirmReset')))return;C=DEF();SEL=null;d
 function drawAll(){document.documentElement.lang=LANG;for(const e of document.querySelectorAll('[data-i]'))e.textContent=t(e.dataset.i);for(const b of document.querySelectorAll('[data-lang]'))b.classList.toggle('on',b.dataset.lang===LANG);
  $('st').textContent=window.AMGSync&&AMGSync.on?t('live'):t('local');drawCountry();drawTree();drawEd();drawSum()}
 document.querySelector('header').onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;LANG=b.dataset.lang;try{localStorage.setItem('amg-lang',LANG)}catch(x){}drawAll()};
-function start(){$('login').classList.add('hide');$('app').classList.remove('hide');drawAll();if(!MAP)initMap();else MAP.invalidateSize()}
+function start(){$('login').classList.add('hide');$('app').classList.remove('hide');if(matchMedia('(max-width:900px)').matches){const m=$('mapWrap');$('ed').before(m)}drawAll();if(!MAP)initMap();else MAP.invalidateSize()}
 function needLogin(){$('app').classList.add('hide');$('login').classList.remove('hide');drawAll()}
 if(window.AMGSync&&AMGSync.on){needLogin();
  document.addEventListener('amg-sync',e=>{if(e.detail&&e.detail.role==='admin'){const b=bus.read(),c=b.regions&&b.regions.main;if(c&&c.v&&!dirty){C=JSON.parse(JSON.stringify(c))}start()}else if(e.detail&&e.detail.ready&&AMGSync.user){$('lerr').textContent=t('notAdmin')}});
