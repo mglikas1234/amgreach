@@ -70,6 +70,7 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:8
 
   <section class="card" id="c2">
    <h2><i>2</i><span data-i="s2"></span></h2><p class="desc" data-i="s2d"></p>
+   <div class="pick"><label class="f" style="margin:0 0 8px"><span data-i="pickCity"></span><div class="row" style="margin-top:3px"><select id="cityPick" style="flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff"></select><button class="btn s" id="cityAdd" data-i="addIt"></button></div></label><p class="desc" style="margin:0 0 10px;font-size:13px" data-i="pickHint"></p></div>
    <div class="row"><button class="btn s" id="addRegion">+ <span data-i="region"></span></button><button class="btn s l" id="addCity">+ <span data-i="city"></span></button><button class="btn s l" id="addHood">+ <span data-i="hood"></span></button><button class="btn s l" id="bulkBtn" data-i="bulk"></button></div>
    <div id="bulk" class="hide" style="margin-top:10px"><p class="desc" style="margin:0 0 6px" data-i="bulkD"></p><textarea id="bulkT" placeholder="Camden&#10;Islington&#10;Hackney"></textarea><div class="row"><button class="btn s" id="bulkGo" data-i="bulkGo"></button><span class="desc" id="bulkSt" style="margin:0"></span></div></div>
    <ul class="tree" id="tree"></ul>
@@ -116,6 +117,55 @@ window.AMGSync&&AMGSync.attach(bus,BUS_K,'admin');
 /* Countries: code, name, dial code, currency, default language, map centre, zoom */
 const CT=[['GR','Greece','30','EUR','el',38.07,23.81,12],['GB','United Kingdom','44','GBP','en',51.507,-0.128,11],['IE','Ireland','353','EUR','en',53.35,-6.26,11],['US','United States','1','USD','en',40.713,-74.006,11],['CA','Canada','1','CAD','en',43.653,-79.383,11],['AU','Australia','61','AUD','en',-33.868,151.209,11],['NZ','New Zealand','64','NZD','en',-36.848,174.763,11],['CY','Cyprus','357','EUR','el',35.17,33.36,12],['MT','Malta','356','EUR','en',35.899,14.514,12],['ZA','South Africa','27','ZAR','en',-26.204,28.047,11],['IN','India','91','INR','en',19.076,72.878,11],['SG','Singapore','65','SGD','en',1.352,103.82,11],['AE','United Arab Emirates','971','AED','en',25.205,55.271,11],['HK','Hong Kong','852','HKD','en',22.319,114.169,11],['MY','Malaysia','60','MYR','en',3.139,101.687,11],['PH','Philippines','63','PHP','en',14.6,120.984,11],['NG','Nigeria','234','NGN','en',6.524,3.379,11],['KE','Kenya','254','KES','en',-1.292,36.822,11],['GH','Ghana','233','GHS','en',5.604,-0.187,11],['DE','Germany','49','EUR','en',52.52,13.405,11],['FR','France','33','EUR','en',48.857,2.352,11],['ES','Spain','34','EUR','en',40.417,-3.704,11],['IT','Italy','39','EUR','en',41.903,12.496,11],['NL','Netherlands','31','EUR','en',52.368,4.904,11],['BE','Belgium','32','EUR','en',50.85,4.352,11],['PT','Portugal','351','EUR','en',38.722,-9.139,11],['AT','Austria','43','EUR','en',48.208,16.373,11],['CH','Switzerland','41','CHF','en',47.377,8.541,11],['SE','Sweden','46','SEK','en',59.329,18.069,11],['NO','Norway','47','NOK','en',59.914,10.752,11],['DK','Denmark','45','DKK','en',55.676,12.568,11],['FI','Finland','358','EUR','en',60.17,24.938,11],['PL','Poland','48','PLN','en',52.23,21.012,11],['CZ','Czechia','420','CZK','en',50.075,14.438,11],['RO','Romania','40','RON','en',44.427,26.103,11],['BG','Bulgaria','359','EUR','en',42.698,23.322,11],['HR','Croatia','385','EUR','en',45.815,15.982,11],['HU','Hungary','36','HUF','en',47.498,19.04,11],['TR','Türkiye','90','TRY','en',41.008,28.978,11],['IL','Israel','972','ILS','en',32.085,34.782,11],['EG','Egypt','20','EGP','en',30.044,31.236,11],['JP','Japan','81','JPY','en',35.676,139.65,11],['KR','South Korea','82','KRW','en',37.567,126.978,11],['MX','Mexico','52','MXN','en',19.433,-99.133,11],['BR','Brazil','55','BRL','en',-23.551,-46.633,11],['AR','Argentina','54','ARS','en',-34.604,-58.382,11]].sort((a,b)=>a[1].localeCompare(b[1]));
 
+/* Main cities per country: name|lat|lng|delivery radius km */
+const CITIES={
+GR:'Αθήνα|37.984|23.728|8;Θεσσαλονίκη|40.640|22.944|7;Πάτρα|38.246|21.735|5;Ηράκλειο|35.339|25.144|5;Λάρισα|39.639|22.419|4;Βόλος|39.362|22.942|4;Ιωάννινα|39.665|20.854|4;Χανιά|35.514|24.018|4;Ρόδος|36.434|28.217|3;Καλαμάτα|37.039|22.114|3;Χίος|38.371|26.136|3;Κηφισιά|38.074|23.811|4;Γλυφάδα|37.865|23.754|4;Μαρούσι|38.050|23.806|3;Πειραιάς|37.943|23.647|4',
+GB:'London|51.507|-0.128|15;Birmingham|52.486|-1.890|9;Manchester|53.481|-2.243|8;Leeds|53.801|-1.549|7;Glasgow|55.864|-4.252|7;Liverpool|53.408|-2.991|7;Edinburgh|55.953|-3.189|6;Bristol|51.455|-2.588|6;Sheffield|53.381|-1.470|6;Newcastle upon Tyne|54.978|-1.618|6;Cardiff|51.481|-3.179|5;Belfast|54.597|-5.930|6;Nottingham|52.954|-1.158|5;Leicester|52.637|-1.140|5;Southampton|50.910|-1.404|5;Brighton|50.823|-0.137|5;Oxford|51.752|-1.258|4;Cambridge|52.205|0.122|4;Reading|51.454|-0.978|4;York|53.960|-1.087|4;Aberdeen|57.150|-2.094|5;Plymouth|50.375|-4.143|5',
+IE:'Dublin|53.350|-6.260|9;Cork|51.898|-8.471|5;Galway|53.271|-9.057|4;Limerick|52.668|-8.630|4;Waterford|52.259|-7.110|3;Drogheda|53.718|-6.350|3;Kilkenny|52.654|-7.248|3;Sligo|54.277|-8.476|3',
+US:'New York|40.713|-74.006|15;Los Angeles|34.052|-118.244|18;Chicago|41.878|-87.630|14;Houston|29.760|-95.370|15;Phoenix|33.448|-112.074|14;Philadelphia|39.953|-75.165|10;San Antonio|29.424|-98.494|12;San Diego|32.716|-117.161|12;Dallas|32.777|-96.797|13;Austin|30.267|-97.743|10;San Francisco|37.775|-122.419|7;Seattle|47.606|-122.332|9;Boston|42.360|-71.059|8;Miami|25.762|-80.192|9;Atlanta|33.749|-84.388|10;Washington DC|38.907|-77.037|9;Denver|39.739|-104.990|10;Las Vegas|36.170|-115.140|10;Nashville|36.163|-86.781|9;Portland|45.515|-122.679|8',
+CA:'Toronto|43.653|-79.383|14;Montreal|45.502|-73.567|11;Vancouver|49.283|-123.121|9;Calgary|51.045|-114.072|11;Edmonton|53.546|-113.494|11;Ottawa|45.421|-75.697|9;Winnipeg|49.895|-97.138|8;Quebec City|46.813|-71.208|7;Hamilton|43.256|-79.869|7;Halifax|44.649|-63.576|6;Victoria|48.428|-123.366|5',
+AU:'Sydney|-33.868|151.209|16;Melbourne|-37.814|144.963|16;Brisbane|-27.470|153.026|12;Perth|-31.950|115.860|13;Adelaide|-34.929|138.601|10;Gold Coast|-28.017|153.400|9;Canberra|-35.281|149.130|8;Newcastle|-32.928|151.781|7;Hobart|-42.882|147.327|6;Darwin|-12.463|130.846|5',
+NZ:'Auckland|-36.848|174.763|12;Wellington|-41.287|174.776|7;Christchurch|-43.532|172.637|8;Hamilton|-37.787|175.279|5;Tauranga|-37.687|176.166|5;Dunedin|-45.879|170.503|5;Queenstown|-45.031|168.662|3',
+CY:'Λευκωσία|35.185|33.382|7;Λεμεσός|34.707|33.022|7;Λάρνακα|34.917|33.629|5;Πάφος|34.772|32.429|5;Αγία Νάπα|34.988|34.000|3;Παραλίμνι|35.038|33.983|3',
+MT:'Valletta|35.899|14.514|3;Sliema|35.912|14.502|2;St Julian\'s|35.918|14.489|2;Birkirkara|35.896|14.462|3;Mosta|35.909|14.426|3;Qormi|35.876|14.472|2',
+ZA:'Johannesburg|-26.204|28.047|14;Cape Town|-33.925|18.424|12;Durban|-29.858|31.022|10;Pretoria|-25.747|28.229|11;Port Elizabeth|-33.961|25.602|8;Bloemfontein|-29.085|26.159|6;Stellenbosch|-33.932|18.860|4',
+IN:'Mumbai|19.076|72.878|15;Delhi|28.704|77.102|18;Bengaluru|12.972|77.595|15;Hyderabad|17.385|78.487|14;Chennai|13.083|80.271|13;Kolkata|22.573|88.364|12;Pune|18.520|73.857|11;Ahmedabad|23.023|72.571|11;Jaipur|26.912|75.787|9;Goa (Panaji)|15.491|73.828|5',
+SG:'Central Singapore|1.290|103.852|6;Jurong|1.333|103.743|5;Tampines|1.354|103.944|4;Woodlands|1.436|103.786|4;Punggol|1.405|103.902|3;Bukit Timah|1.329|103.802|4',
+AE:'Dubai|25.205|55.271|15;Abu Dhabi|24.454|54.377|12;Sharjah|25.346|55.421|8;Ajman|25.405|55.513|5;Ras Al Khaimah|25.800|55.976|6;Al Ain|24.207|55.744|7',
+HK:'Hong Kong Island|22.279|114.162|6;Kowloon|22.318|114.170|6;New Territories (Sha Tin)|22.383|114.188|6;Tsuen Wan|22.371|114.114|4;Lantau (Tung Chung)|22.289|113.941|4',
+MY:'Kuala Lumpur|3.139|101.687|12;Petaling Jaya|3.107|101.607|6;Penang (George Town)|5.414|100.329|7;Johor Bahru|1.493|103.741|9;Ipoh|4.597|101.090|6;Kota Kinabalu|5.980|116.073|6',
+PH:'Manila|14.600|120.984|8;Quezon City|14.676|121.044|9;Makati|14.555|121.024|4;Cebu City|10.316|123.885|7;Davao City|7.190|125.455|9;Taguig|14.518|121.051|5',
+NG:'Lagos|6.524|3.379|16;Abuja|9.076|7.399|12;Port Harcourt|4.815|7.049|9;Ibadan|7.378|3.947|10;Kano|12.002|8.592|10;Benin City|6.335|5.627|8',
+KE:'Nairobi|-1.292|36.822|13;Mombasa|-4.043|39.668|8;Kisumu|-0.092|34.768|6;Nakuru|-0.303|36.080|6;Eldoret|0.514|35.270|5',
+GH:'Accra|5.604|-0.187|12;Kumasi|6.688|-1.624|9;Tema|5.670|-0.017|6;Takoradi|4.898|-1.760|5;Cape Coast|5.106|-1.247|4',
+DE:'Berlin|52.520|13.405|15;Hamburg|53.551|9.994|12;Munich|48.135|11.582|11;Cologne|50.938|6.960|9;Frankfurt|50.111|8.682|8;Stuttgart|48.776|9.183|8;Düsseldorf|51.228|6.774|7;Leipzig|51.340|12.375|7',
+FR:'Paris|48.857|2.352|10;Marseille|43.296|5.370|10;Lyon|45.764|4.836|8;Toulouse|43.605|1.444|8;Nice|43.710|7.262|7;Nantes|47.218|-1.554|7;Bordeaux|44.838|-0.579|7;Lille|50.629|3.057|6',
+ES:'Madrid|40.417|-3.704|12;Barcelona|41.385|2.173|9;Valencia|39.470|-0.376|8;Seville|37.389|-5.984|8;Málaga|36.721|-4.421|7;Palma|39.570|2.650|6;Bilbao|43.263|-2.935|6;Alicante|38.346|-0.491|6',
+IT:'Rome|41.903|12.496|13;Milan|45.464|9.190|10;Naples|40.852|14.268|9;Turin|45.070|7.687|9;Florence|43.770|11.256|7;Bologna|44.495|11.343|7;Palermo|38.116|13.361|7;Venice|45.441|12.316|5',
+NL:'Amsterdam|52.368|4.904|9;Rotterdam|51.924|4.478|9;The Hague|52.071|4.300|7;Utrecht|52.091|5.122|7;Eindhoven|51.441|5.470|6;Groningen|53.219|6.567|5',
+BE:'Brussels|50.850|4.352|9;Antwerp|51.219|4.402|8;Ghent|51.054|3.722|6;Liège|50.633|5.567|6;Bruges|51.209|3.225|4;Leuven|50.880|4.700|4',
+PT:'Lisbon|38.722|-9.139|10;Porto|41.158|-8.629|8;Braga|41.545|-8.427|5;Coimbra|40.203|-8.410|5;Faro|37.019|-7.930|4;Funchal|32.650|-16.908|5',
+AT:'Vienna|48.208|16.373|11;Graz|47.071|15.439|7;Linz|48.306|14.286|6;Salzburg|47.809|13.055|5;Innsbruck|47.269|11.404|5',
+CH:'Zurich|47.377|8.541|8;Geneva|46.204|6.143|7;Basel|47.560|7.589|6;Bern|46.948|7.447|6;Lausanne|46.520|6.633|5;Lugano|46.004|8.951|4',
+SE:'Stockholm|59.329|18.069|12;Gothenburg|57.709|11.975|9;Malmö|55.605|13.004|7;Uppsala|59.859|17.639|6',
+NO:'Oslo|59.914|10.752|10;Bergen|60.391|5.322|7;Trondheim|63.431|10.395|6;Stavanger|58.970|5.733|6',
+DK:'Copenhagen|55.676|12.568|10;Aarhus|56.163|10.204|7;Odense|55.404|10.402|6;Aalborg|57.048|9.919|5',
+FI:'Helsinki|60.170|24.938|10;Espoo|60.205|24.656|7;Tampere|61.498|23.761|6;Turku|60.452|22.267|6;Oulu|65.012|25.465|6',
+PL:'Warsaw|52.230|21.012|13;Kraków|50.065|19.945|9;Wrocław|51.108|17.039|8;Gdańsk|54.352|18.646|8;Poznań|52.406|16.925|8;Łódź|51.759|19.456|8',
+CZ:'Prague|50.075|14.438|11;Brno|49.195|16.607|7;Ostrava|49.835|18.293|7;Plzeň|49.738|13.373|5',
+RO:'Bucharest|44.427|26.103|12;Cluj-Napoca|46.771|23.624|7;Timișoara|45.749|21.208|7;Iași|47.158|27.601|7;Constanța|44.160|28.635|6',
+BG:'Sofia|42.698|23.322|11;Plovdiv|42.135|24.745|7;Varna|43.214|27.915|7;Burgas|42.510|27.470|6',
+HR:'Zagreb|45.815|15.982|10;Split|43.508|16.440|6;Rijeka|45.327|14.442|5;Osijek|45.555|18.696|5;Dubrovnik|42.650|18.094|4',
+HU:'Budapest|47.498|19.040|13;Debrecen|47.532|21.627|7;Szeged|46.253|20.141|6;Pécs|46.073|18.233|6;Győr|47.687|17.650|5',
+TR:'Istanbul|41.008|28.978|20;Ankara|39.934|32.860|14;İzmir|38.424|27.143|12;Antalya|36.897|30.713|10;Bursa|40.183|29.067|10',
+IL:'Tel Aviv|32.085|34.782|7;Jerusalem|31.768|35.214|9;Haifa|32.794|34.990|7;Rishon LeZion|31.964|34.804|5;Be\'er Sheva|31.252|34.791|6',
+EG:'Cairo|30.044|31.236|16;Alexandria|31.200|29.919|12;Giza|30.013|31.209|10;Sharm El Sheikh|27.916|34.330|6;Hurghada|27.257|33.812|6',
+JP:'Tokyo|35.676|139.650|18;Osaka|34.694|135.502|12;Yokohama|35.444|139.638|10;Nagoya|35.181|136.906|10;Sapporo|43.062|141.354|10;Fukuoka|33.590|130.402|9;Kyoto|35.012|135.768|8',
+KR:'Seoul|37.567|126.978|16;Busan|35.180|129.075|12;Incheon|37.456|126.705|10;Daegu|35.871|128.602|10;Daejeon|36.351|127.385|8',
+MX:'Mexico City|19.433|-99.133|18;Guadalajara|20.659|-103.349|12;Monterrey|25.686|-100.316|12;Puebla|19.041|-98.206|9;Cancún|21.161|-86.851|7;Tijuana|32.515|-117.038|10',
+BR:'São Paulo|-23.551|-46.633|20;Rio de Janeiro|-22.907|-43.173|16;Brasília|-15.794|-47.882|12;Salvador|-12.977|-38.501|11;Belo Horizonte|-19.917|-43.935|11;Curitiba|-25.429|-49.271|10;Porto Alegre|-30.035|-51.218|10',
+AR:'Buenos Aires|-34.604|-58.382|14;Córdoba|-31.420|-64.189|10;Rosario|-32.946|-60.639|8;Mendoza|-32.889|-68.846|7;La Plata|-34.921|-57.955|7'};
+
 /* The setup the KAI apps use today, so nothing changes until you save something new. */
 const DEF=()=>({v:1,country:'GR',currency:'EUR',dial:'30',lang:'el',center:[38.087,23.81],zoom:13,areas:[
  {id:'a1',type:'region',parent:null,name:'Αττική',en:'Attica',lat:37.98,lng:23.73,r:25,on:true},
@@ -133,7 +183,7 @@ const T={en:{title:'Setup',toOps:'Admin console',loginH:'Admin sign-in',loginD:'
  zones:n=>`${n} delivery zone${n===1?'':'s'}`,noZones:'No delivery zones yet. Add a city or neighbourhood with a map position.',savedAt:t=>'Saved and published at '+t+'. Open apps update automatically.',confirmReset:'Replace the current setup with the original Kifisia setup?',confirmDel:n=>`Delete “${n}” and everything inside it?`,
  eName:'Give the area a name.',eDup:'Two delivery zones have the same name: ',ePos:'Set a map position (search, type, or click the map): ',eNoZone:'Add at least one active delivery zone with a map position.',eCur:'Currency must be a 3-letter ISO code, e.g. GBP.',eDial:'Phone code must be 1–4 digits.',
  noMap:'The map could not load (no internet connection?). You can still type latitude and longitude.',searching:'Searching…',noRes:'Nothing found. Try another spelling, or click the map.',local:'Saved on this device (live sync is off here).',live:'Live: changes reach all apps.',bulkDone:(a,b)=>`Added ${a}; ${b} placed on the map.`,
- newRegion:'New region',newCity:'New city',newHood:'New neighbourhood',impBad:'This file is not a KAI setup file.',imported:'Imported. Review it, then save.'},
+ newRegion:'New region',pickCity:'Add a city',addIt:'Add',choose:'Choose a city…',otherCity:'Another city (search)…',pickHint:'Pick a city from the list, then add its neighbourhoods with + Neighbourhood or “Add many…”. For a city not in the list, choose “Another city”.',allAdded:'All listed cities are added',clearOld:c=>`Start ${c} with an empty area list? (The areas of the previous country will be removed.)`,newCity:'New city',newHood:'New neighbourhood',impBad:'This file is not a KAI setup file.',imported:'Imported. Review it, then save.'},
 el:{title:'Ρύθμιση',toOps:'Κονσόλα διαχείρισης',loginH:'Σύνδεση διαχειριστή',loginD:'Μόνο οι διαχειριστές της ΚΑΙ αλλάζουν χώρα και περιοχές διανομής.',email:'Email διαχειριστή',pw:'Κωδικός',signIn:'Σύνδεση',notAdmin:'Ο λογαριασμός δεν είναι διαχειριστής ΚΑΙ.',badLogin:'Λάθος email ή κωδικός.',
  s1:'Χώρα',s1d:'Ορίζει νόμισμα, κωδικό τηλεφώνου και αρχική γλώσσα για όλες τις εφαρμογές ΚΑΙ.',country:'Χώρα',cur:'Νόμισμα (κωδικός ISO)',dial:'Κωδικός τηλεφώνου',lang:'Αρχική γλώσσα',exPrice:'Παράδειγμα τιμής',exPhone:'Παράδειγμα τηλεφώνου',
  s2:'Περιοχές',s2d:'Φτιάξτε τον χάρτη λειτουργίας της ΚΑΙ: περιφέρειες, πόλεις, γειτονιές. Οι πελάτες επιλέγουν από τις ενεργές περιοχές που δεν έχουν ενεργές υποπεριοχές (ζώνες διανομής).',region:'Περιφέρεια',city:'Πόλη',hood:'Γειτονιά',bulk:'Πολλές μαζί…',bulkD:'Ένα όνομα ανά γραμμή. Προστίθενται κάτω από την επιλεγμένη πόλη (ή περιφέρεια) και μπαίνουν στον χάρτη αυτόματα όπου γίνεται.',bulkGo:'Προσθήκη',
@@ -142,7 +192,7 @@ el:{title:'Ρύθμιση',toOps:'Κονσόλα διαχείρισης',loginH:
  zones:n=>`${n} ζώνες διανομής`,noZones:'Δεν υπάρχουν ζώνες ακόμη. Προσθέστε πόλη ή γειτονιά με θέση στον χάρτη.',savedAt:t=>'Αποθηκεύτηκε και δημοσιεύτηκε στις '+t+'. Οι ανοιχτές εφαρμογές ενημερώνονται αυτόματα.',confirmReset:'Αντικατάσταση της ρύθμισης με την αρχική της Κηφισιάς;',confirmDel:n=>`Διαγραφή «${n}» και όσων περιέχει;`,
  eName:'Δώστε όνομα στην περιοχή.',eDup:'Δύο ζώνες διανομής έχουν το ίδιο όνομα: ',ePos:'Ορίστε θέση στον χάρτη (αναζήτηση, πληκτρολόγηση ή κλικ): ',eNoZone:'Προσθέστε τουλάχιστον μία ενεργή ζώνη με θέση στον χάρτη.',eCur:'Το νόμισμα θέλει κωδικό 3 γραμμάτων, π.χ. EUR.',eDial:'Ο κωδικός τηλεφώνου θέλει 1–4 ψηφία.',
  noMap:'Ο χάρτης δεν φόρτωσε (χωρίς internet;). Μπορείτε να γράψετε πλάτος και μήκος.',searching:'Αναζήτηση…',noRes:'Δεν βρέθηκε. Δοκιμάστε άλλη γραφή ή πατήστε στον χάρτη.',local:'Αποθηκεύεται σε αυτή τη συσκευή (χωρίς ζωντανό συγχρονισμό εδώ).',live:'Ζωντανά: οι αλλαγές φτάνουν σε όλες τις εφαρμογές.',bulkDone:(a,b)=>`Προστέθηκαν ${a}· ${b} μπήκαν στον χάρτη.`,
- newRegion:'Νέα περιφέρεια',newCity:'Νέα πόλη',newHood:'Νέα γειτονιά',impBad:'Το αρχείο δεν είναι ρύθμιση ΚΑΙ.',imported:'Εισήχθη. Ελέγξτε και αποθηκεύστε.'}};
+ newRegion:'Νέα περιφέρεια',pickCity:'Προσθήκη πόλης',addIt:'Προσθήκη',choose:'Επιλέξτε πόλη…',otherCity:'Άλλη πόλη (αναζήτηση)…',pickHint:'Επιλέξτε πόλη από τη λίστα και μετά προσθέστε γειτονιές με «+ Γειτονιά» ή «Πολλές μαζί…». Για πόλη εκτός λίστας επιλέξτε «Άλλη πόλη».',allAdded:'Προστέθηκαν όλες οι πόλεις της λίστας',clearOld:c=>`Ξεκινάτε ${c} με κενή λίστα περιοχών; (Οι περιοχές της προηγούμενης χώρας θα διαγραφούν.)`,newCity:'Νέα πόλη',newHood:'Νέα γειτονιά',impBad:'Το αρχείο δεν είναι ρύθμιση ΚΑΙ.',imported:'Εισήχθη. Ελέγξτε και αποθηκεύστε.'}};
 let LANG='en';try{const q=new URLSearchParams(location.search).get('lang');LANG=(q==='el'||q==='en')?q:(localStorage.getItem('amg-lang')||((navigator.language||'').startsWith('el')?'el':'en'))}catch(e){}
 const t=(k,...a)=>{const v=T[LANG][k];return typeof v==='function'?v(...a):(v==null?k:v)};
 const TN=()=>({region:t('region'),city:t('city'),hood:t('hood')});
@@ -155,7 +205,7 @@ const nid=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const isZone=a=>a.on!==false&&a.type!=='region'&&!C.areas.some(x=>x.parent===a.id&&x.on!==false);
 const hasPos=a=>a.lat!==''&&a.lng!==''&&a.lat!=null&&a.lng!=null&&isFinite(+a.lat)&&isFinite(+a.lng);
 const pathOf=a=>{const p=[];let x=a&&byId(a.parent);while(x){p.unshift(x.name);x=byId(x.parent)}return p.join(' › ')};
-function touch(){dirty=true;$('saved').textContent='';drawTree();drawSum();drawMap()}
+function touch(){dirty=true;$('saved').textContent='';if(window.drawPick)drawPick();drawTree();drawSum();drawMap()}
 
 /* ---------- step 1: country ---------- */
 function drawCountry(){$('ctry').innerHTML=CT.map(c=>`<option value="${c[0]}" ${c[0]===C.country?'selected':''}>${esc(c[1])} (+${c[2]}, ${c[3]})</option>`).join('');
@@ -163,7 +213,7 @@ function drawCountry(){$('ctry').innerHTML=CT.map(c=>`<option value="${c[0]}" ${
  $('cur').value=C.currency;$('dial').value=C.dial;$('dlang').value=C.lang||'en';drawEx()}
 function drawEx(){let p='';try{p=new Intl.NumberFormat((C.lang==='el'?'el':'en')+'-'+C.country,{style:'currency',currency:C.currency}).format(12.5)}catch(e){p='—'}
  $('ex1').innerHTML=`${esc(t('exPrice'))}: <b>${esc(p)}</b> · ${esc(t('exPhone'))}: <b>+${esc(C.dial)} …</b>`}
-$('ctry').onchange=e=>{const c=CT.find(x=>x[0]===e.target.value);if(!c)return;C.country=c[0];C.dial=c[2];C.currency=c[3];C.lang=c[4];C.center=[c[5],c[6]];C.zoom=c[7];drawCountry();touch();if(MAP)MAP.setView(C.center,C.zoom)};
+$('ctry').onchange=e=>{const c=CT.find(x=>x[0]===e.target.value);if(!c)return;if(c[0]!==C.country&&C.areas.length&&confirm(t('clearOld',c[1]))){C.areas=[];SEL=null;drawEd()}C.country=c[0];C.dial=c[2];C.currency=c[3];C.lang=c[4];C.center=[c[5],c[6]];C.zoom=c[7];drawCountry();touch();if(MAP)MAP.setView(C.center,C.zoom)};
 $('cur').oninput=e=>{C.currency=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');drawEx();dirty=true};
 $('dial').oninput=e=>{C.dial=e.target.value.replace(/\D/g,'');drawEx();dirty=true};
 $('dlang').onchange=e=>{C.lang=e.target.value;drawEx();dirty=true};
@@ -190,6 +240,15 @@ $('bulkGo').onclick=async()=>{const names=$('bulkT').value.split(/\n/).map(x=>x.
   const r=await geo(a.name+(ctx?', '+ctx:''),1);if(r&&r[0]){a.lat=+(+r[0].lat).toFixed(5);a.lng=+(+r[0].lon).toFixed(5);placed++;touch()}await new Promise(o=>setTimeout(o,1100))}
  $('bulkSt').textContent=t('bulkDone',made.length,placed);$('bulkT').value=''};
 
+
+function cityList(){return String(CITIES[C.country]||'').split(';').filter(Boolean).map(x=>{const [n,la,lo,r]=x.split('|');return {n,lat:+la,lng:+lo,r:+r||5}})}
+function drawPick(){const have=new Set(C.areas.filter(a=>a.type==='city').map(a=>(a.en||a.name).toLowerCase()).concat(C.areas.filter(a=>a.type==='city').map(a=>a.name.toLowerCase())));
+ const L=cityList().filter(c=>!have.has(c.n.toLowerCase()));
+ $('cityPick').innerHTML=`<option value="">${esc(L.length||!cityList().length?t('choose'):t('allAdded'))}</option>`+L.map(c=>`<option value="${esc(c.n)}">${esc(c.n)}</option>`).join('')+`<option value="*">${esc(t('otherCity'))}</option>`}
+$('cityAdd').onclick=()=>{const v=$('cityPick').value;if(!v)return;
+ if(v==='*'){SEL=null;add('city');$('eName').value='';cur().name='';$('q').focus();return}
+ const c=cityList().find(x=>x.n===v);if(!c)return;const a={id:nid(),type:'city',parent:null,name:c.n,en:/[^\x00-\x7F]/.test(c.n)&&C.country==='GR'?'':c.n,lat:c.lat,lng:c.lng,r:c.r,on:true};
+ C.areas.push(a);SEL=a.id;touch();drawEd();if(MAP)MAP.flyTo([a.lat,a.lng],11,{duration:.5});if(matchMedia('(max-width:900px)').matches)$('mapWrap').scrollIntoView({behavior:'smooth',block:'start'})};
 function select(id,pan){SEL=id;drawTree();drawEd();drawMap();if(pan&&matchMedia('(max-width:900px)').matches)$('mapWrap').scrollIntoView({behavior:'smooth',block:'start'});const a=byId(id);if(pan&&MAP&&a&&hasPos(a))MAP.flyTo([+a.lat,+a.lng],a.type==='region'?10:a.type==='city'?12:14,{duration:.5})}
 function drawEd(){const a=byId(SEL);$('edEmpty').classList.toggle('hide',!!a);$('edForm').classList.toggle('hide',!a);if(!a)return;
  const TNm=TN();for(const o of $('eType').options)o.textContent=TNm[o.value];$('eType').value=a.type;
@@ -258,7 +317,7 @@ $('reset').onclick=()=>{if(!confirm(t('confirmReset')))return;C=DEF();SEL=null;d
 
 /* ---------- language, sign-in, start ---------- */
 function drawAll(){document.documentElement.lang=LANG;for(const e of document.querySelectorAll('[data-i]'))e.textContent=t(e.dataset.i);for(const b of document.querySelectorAll('[data-lang]'))b.classList.toggle('on',b.dataset.lang===LANG);
- $('st').textContent=window.AMGSync&&AMGSync.on?t('live'):t('local');drawCountry();drawTree();drawEd();drawSum()}
+ $('st').textContent=window.AMGSync&&AMGSync.on?t('live'):t('local');drawCountry();drawPick();drawTree();drawEd();drawSum()}
 document.querySelector('header').onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;LANG=b.dataset.lang;try{localStorage.setItem('amg-lang',LANG)}catch(x){}drawAll()};
 function start(){$('login').classList.add('hide');$('app').classList.remove('hide');if(matchMedia('(max-width:900px)').matches){const m=$('mapWrap');$('ed').before(m)}drawAll();if(!MAP)initMap();else MAP.invalidateSize()}
 function needLogin(){$('app').classList.add('hide');$('login').classList.remove('hide');drawAll()}
