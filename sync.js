@@ -7,9 +7,9 @@
   const C = (window.AMG_CONFIG || {}).firebase;
   let inBench = false; try { inBench = window.top !== window && /test\.html$/.test(window.top.location.pathname); } catch (e) {}
   const ON = !!(C && C.apiKey && C.projectId && (location.protocol === 'https:' || location.hostname === 'mykai.food') && !/claude\.ai|claudeusercontent/.test(location.host) && !inBench && !/[?&]seed=1/.test(location.search));
-  const MAPS = ['orders', 'couriers', 'users', 'ratings', 'pts', 'inbox', 'chats', 'chatops', 'schats', 'schatops', 'terms', 'bogo', 'menu', 'offers', 'shops', 'media', 'cats'];
+  const MAPS = ['orders', 'couriers', 'users', 'ratings', 'pts', 'inbox', 'chats', 'chatops', 'schats', 'schatops', 'terms', 'bogo', 'menu', 'offers', 'shops', 'media', 'cats', 'regions'];
   const SKIP = ['catalog', 'shopsInfo', 'codes', 'outbox']; // rebuilt by each app, or private codes: never sent
-  const PUBLIC = ['terms', 'bogo', 'menu', 'offers', 'shops', 'media', 'cats', 'ratings'];
+  const PUBLIC = ['terms', 'bogo', 'menu', 'offers', 'shops', 'media', 'cats', 'ratings', 'regions'];
   const BYSHOP = ['terms', 'bogo', 'offers', 'shops', 'cats', 'menu', 'media'];
   const WHOLE = 'amg_whole';
   const S = { on: ON, ready: false, err: '', db: null, bus: null, key: '', prev: {}, sent: {}, timer: 0, subs: [], user: null, role: null, shop: null, app: null, name: 'amg' };

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAI Setup – country and delivery areas</title>
+<link rel="icon" href="admin-192.png">
+<meta name="theme-color" content="#3A2433">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="config.js"></script>
+<script src="sync.js"></script>
+<style>
+:root{--plum:#3A2433;--gold:#E3B04B;--ink:#231a20;--mut:#6d6168;--line:#e6dfe3;--bg:#f7f4f5;--ok:#2f7d4f;--bad:#b3261e;--r:12px}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--plum);color:#fff;position:sticky;top:0;z-index:1000}
+header b{font-size:18px;letter-spacing:.3px}header b span{color:var(--gold)}header .sp{flex:1}
+header button{background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:5px 10px;font:inherit;cursor:pointer}
+header button.on{background:#fff;color:var(--plum)}#st{font-size:13px;opacity:.85}
+main{display:grid;grid-template-columns:minmax(340px,460px) 1fr;gap:16px;padding:16px;max-width:1500px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}#mapWrap{height:340px!important;position:static!important}}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 4px;font-size:17px}.card h2 i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--plum);color:#fff;font-style:normal;font-size:13px;margin-right:8px}
+.desc{color:var(--mut);margin:0 0 12px;font-size:14px}
+label.f{display:block;margin:8px 0;font-size:13px;color:var(--mut)}label.f input,label.f select{display:block;width:100%;margin-top:3px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--ink);background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--plum);color:#fff;border:0;border-radius:9px;padding:8px 13px;font:inherit;font-weight:600;cursor:pointer}
+.btn.l{background:#fff;color:var(--plum);border:1px solid var(--plum)}.btn.s{padding:5px 9px;font-size:13px;font-weight:500}.btn.d{background:#fff;color:var(--bad);border:1px solid #e9c3c0}
+.btn:disabled{opacity:.45;cursor:default}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ex{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:8px}
+.tree{list-style:none;margin:8px 0 0;padding:0}.tree li{margin:0}.node{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.node:hover{background:var(--bg)}.node.sel{background:#f3ead0;border-color:var(--gold)}.node .k{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#fff;border-radius:5px;padding:1px 6px;flex:none}
+.k.region{background:#7a5a6d}.k.city{background:var(--plum)}.k.hood{background:#b98a1f}.node .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.node .z{font-size:12px;color:var(--ok)}.node.off .nm{color:#aaa;text-decoration:line-through}
+.tree ul{list-style:none;margin:0;padding-left:20px;border-left:1px dashed var(--line);margin-left:14px}
+.empty{color:var(--mut);font-size:14px;padding:10px;border:1px dashed var(--line);border-radius:8px;text-align:center}
+#mapWrap{position:sticky;top:70px;height:calc(100vh - 90px);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#e9e4e7}
+#map{width:100%;height:100%}#noMap{display:none;place-items:center;height:100%;padding:30px;text-align:center;color:var(--mut)}
+.err{color:var(--bad);font-size:13px;margin:6px 0 0}.okm{color:var(--ok);font-size:13px;margin:6px 0 0}
+table.sum{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}table.sum th,table.sum td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}table.sum th{color:var(--mut);font-weight:600}
+.res{border:1px solid var(--line);border-radius:8px;margin-top:6px;max-height:190px;overflow:auto}.res button{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:7px 10px;font:inherit;font-size:13px;cursor:pointer}.res button:hover{background:var(--bg)}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px}
+#login{max-width:420px;margin:60px auto}.hide{display:none!important}
+.range{display:flex;align-items:center;gap:10px}.range input{flex:1}
+</style>
+</head>
+<body>
+<header><b>K<span>AI</span> · <span style="color:#fff" data-i="title"></span></b><span class="sp"></span><span id="st"></span><button data-lang="en">EN</button><button data-lang="el">ΕΛ</button><a id="toOps" href="ops.html#ops" style="color:#fff;font-size:13px" data-i="toOps"></a></header>
+
+<section id="login" class="card hide">
+ <h2 data-i="loginH"></h2><p class="desc" data-i="loginD"></p>
+ <form id="lf"><label class="f"><span data-i="email"></span><input name="email" type="email" autocomplete="username" required></label>
+ <label class="f"><span data-i="pw"></span><input name="pw" type="password" autocomplete="current-password" required></label>
+ <button class="btn" data-i="signIn"></button><p class="err" id="lerr" role="alert"></p></form>
+</section>
+
+<main id="app" class="hide">
+ <div>
+  <section class="card" id="c1">
+   <h2><i>1</i><span data-i="s1"></span></h2><p class="desc" data-i="s1d"></p>
+   <label class="f"><span data-i="country"></span><select id="ctry"></select></label>
+   <div class="three">
+    <label class="f"><span data-i="cur"></span><input id="cur" maxlength="3"></label>
+    <label class="f"><span data-i="dial"></span><input id="dial" inputmode="numeric" maxlength="4"></label>
+    <label class="f"><span data-i="lang"></span><select id="dlang"><option value="en">English</option><option value="el">Ελληνικά</option></select></label>
+   </div>
+   <div class="ex" id="ex1"></div>
+  </section>
+
+  <section class="card" id="c2">
+   <h2><i>2</i><span data-i="s2"></span></h2><p class="desc" data-i="s2d"></p>
+   <div class="row"><button class="btn s" id="addRegion">+ <span data-i="region"></span></button><button class="btn s l" id="addCity">+ <span data-i="city"></span></button><button class="btn s l" id="addHood">+ <span data-i="hood"></span></button><button class="btn s l" id="bulkBtn" data-i="bulk"></button></div>
+   <div id="bulk" class="hide" style="margin-top:10px"><p class="desc" style="margin:0 0 6px" data-i="bulkD"></p><textarea id="bulkT" placeholder="Camden&#10;Islington&#10;Hackney"></textarea><div class="row"><button class="btn s" id="bulkGo" data-i="bulkGo"></button><span class="desc" id="bulkSt" style="margin:0"></span></div></div>
+   <ul class="tree" id="tree"></ul>
+  </section>
+
+  <section class="card" id="ed">
+   <h2 data-i="edH"></h2>
+   <div id="edEmpty" class="empty" data-i="edEmpty"></div>
+   <div id="edForm" class="hide">
+    <div class="two"><label class="f"><span data-i="type"></span><select id="eType"><option value="region"></option><option value="city"></option><option value="hood"></option></select></label>
+    <label class="f"><span data-i="parent"></span><select id="eParent"></select></label></div>
+    <div class="two"><label class="f"><span data-i="name"></span><input id="eName"></label><label class="f"><span data-i="nameEn"></span><input id="eEn"></label></div>
+    <label class="f"><span data-i="find"></span><div class="row" style="margin-top:3px"><input id="q" style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit"><button class="btn s" id="qGo" data-i="search"></button></div></label>
+    <div id="qRes" class="res hide"></div>
+    <div class="two"><label class="f"><span data-i="lat"></span><input id="eLat" inputmode="decimal"></label><label class="f"><span data-i="lng"></span><input id="eLng" inputmode="decimal"></label></div>
+    <p class="desc" style="margin:2px 0 8px" data-i="clickMap"></p>
+    <label class="f"><span data-i="radius"></span><div class="range"><input type="range" id="eR" min="0.3" max="25" step="0.1"><b id="eRv"></b></div></label>
+    <label class="row" style="font-size:14px;margin:8px 0"><input type="checkbox" id="eOn"> <span data-i="active"></span></label>
+    <div class="row"><button class="btn d s" id="eDel" data-i="del"></button></div>
+    <p class="err" id="eErr"></p>
+   </div>
+  </section>
+
+  <section class="card" id="c3">
+   <h2><i>3</i><span data-i="s3"></span></h2><p class="desc" data-i="s3d"></p>
+   <div id="sum"></div>
+   <div class="row" style="margin-top:12px"><button class="btn" id="save" data-i="save"></button><button class="btn l s" id="exp" data-i="exp"></button><label class="btn l s" style="cursor:pointer"><span data-i="imp"></span><input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn l s" id="reset" data-i="reset"></button></div>
+   <p class="okm" id="saved" role="status"></p><p class="err" id="sErr" role="alert"></p>
+  </section>
+ </div>
+ <div id="mapWrap"><div id="map"></div><div id="noMap" data-i="noMap"></div></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+'use strict';
+const BUS_K='amg-bus-v1',$=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bus={ch:(()=>{try{return new BroadcastChannel('amg-bus')}catch(e){return null}})(),
+ read(){try{const b=JSON.parse(localStorage.getItem(BUS_K));return b&&b.orders?b:{orders:{},couriers:{},audit:[]}}catch(e){return {orders:{},couriers:{},audit:[]}}},
+ write(f){const b=bus.read();f(b);try{localStorage.setItem(BUS_K,JSON.stringify(b))}catch(e){}try{bus.ch&&bus.ch.postMessage(Date.now())}catch(e){}return b}};
+window.AMGSync&&AMGSync.attach(bus,BUS_K,'admin');
+
+/* Countries: code, name, dial code, currency, default language, map centre, zoom */
+const CT=[['GR','Greece','30','EUR','el',38.07,23.81,12],['GB','United Kingdom','44','GBP','en',51.507,-0.128,11],['IE','Ireland','353','EUR','en',53.35,-6.26,11],['US','United States','1','USD','en',40.713,-74.006,11],['CA','Canada','1','CAD','en',43.653,-79.383,11],['AU','Australia','61','AUD','en',-33.868,151.209,11],['NZ','New Zealand','64','NZD','en',-36.848,174.763,11],['CY','Cyprus','357','EUR','el',35.17,33.36,12],['MT','Malta','356','EUR','en',35.899,14.514,12],['ZA','South Africa','27','ZAR','en',-26.204,28.047,11],['IN','India','91','INR','en',19.076,72.878,11],['SG','Singapore','65','SGD','en',1.352,103.82,11],['AE','United Arab Emirates','971','AED','en',25.205,55.271,11],['HK','Hong Kong','852','HKD','en',22.319,114.169,11],['MY','Malaysia','60','MYR','en',3.139,101.687,11],['PH','Philippines','63','PHP','en',14.6,120.984,11],['NG','Nigeria','234','NGN','en',6.524,3.379,11],['KE','Kenya','254','KES','en',-1.292,36.822,11],['GH','Ghana','233','GHS','en',5.604,-0.187,11],['DE','Germany','49','EUR','en',52.52,13.405,11],['FR','France','33','EUR','en',48.857,2.352,11],['ES','Spain','34','EUR','en',40.417,-3.704,11],['IT','Italy','39','EUR','en',41.903,12.496,11],['NL','Netherlands','31','EUR','en',52.368,4.904,11],['BE','Belgium','32','EUR','en',50.85,4.352,11],['PT','Portugal','351','EUR','en',38.722,-9.139,11],['AT','Austria','43','EUR','en',48.208,16.373,11],['CH','Switzerland','41','CHF','en',47.377,8.541,11],['SE','Sweden','46','SEK','en',59.329,18.069,11],['NO','Norway','47','NOK','en',59.914,10.752,11],['DK','Denmark','45','DKK','en',55.676,12.568,11],['FI','Finland','358','EUR','en',60.17,24.938,11],['PL','Poland','48','PLN','en',52.23,21.012,11],['CZ','Czechia','420','CZK','en',50.075,14.438,11],['RO','Romania','40','RON','en',44.427,26.103,11],['BG','Bulgaria','359','EUR','en',42.698,23.322,11],['HR','Croatia','385','EUR','en',45.815,15.982,11],['HU','Hungary','36','HUF','en',47.498,19.04,11],['TR','Türkiye','90','TRY','en',41.008,28.978,11],['IL','Israel','972','ILS','en',32.085,34.782,11],['EG','Egypt','20','EGP','en',30.044,31.236,11],['JP','Japan','81','JPY','en',35.676,139.65,11],['KR','South Korea','82','KRW','en',37.567,126.978,11],['MX','Mexico','52','MXN','en',19.433,-99.133,11],['BR','Brazil','55','BRL','en',-23.551,-46.633,11],['AR','Argentina','54','ARS','en',-34.604,-58.382,11]].sort((a,b)=>a[1].localeCompare(b[1]));
+
+/* The setup the KAI apps use today, so nothing changes until you save something new. */
+const DEF=()=>({v:1,country:'GR',currency:'EUR',dial:'30',lang:'el',center:[38.087,23.81],zoom:13,areas:[
+ {id:'a1',type:'region',parent:null,name:'Αττική',en:'Attica',lat:37.98,lng:23.73,r:25,on:true},
+ {id:'a2',type:'city',parent:'a1',name:'Δήμος Κηφισιάς',en:'Municipality of Kifisia',lat:38.087,lng:23.81,r:5,on:true},
+ {id:'a3',type:'hood',parent:'a2',name:'Νέα Ερυθραία',en:'Nea Erythraia',lat:38.1003,lng:23.8158,r:1.6,on:true},
+ {id:'a4',type:'hood',parent:'a2',name:'Νέα Κηφισιά',en:'Nea Kifisia',lat:38.0868,lng:23.7965,r:1.6,on:true},
+ {id:'a5',type:'hood',parent:'a2',name:'Κηφισιά',en:'Kifisia',lat:38.0738,lng:23.8113,r:1.6,on:true},
+ {id:'a6',type:'hood',parent:'a2',name:'Εκάλη',en:'Ekali',lat:38.1095,lng:23.8331,r:1.5,on:true}]});
+
+const T={en:{title:'Setup',toOps:'Admin console',loginH:'Admin sign-in',loginD:'Only KAI administrators can change the country and delivery areas.',email:'Admin email',pw:'Password',signIn:'Sign in',notAdmin:'This account is not a KAI administrator.',badLogin:'Wrong email or password.',
+ s1:'Country',s1d:'Sets the currency, phone code and starting language for all KAI apps.',country:'Country',cur:'Currency (ISO code)',dial:'Phone code',lang:'Starting language',exPrice:'Price example',exPhone:'Phone example',
+ s2:'Areas',s2d:'Build the map of where KAI operates: regions, cities and neighbourhoods. Customers choose from the active areas that have no active sub-areas below them (the delivery zones).',region:'Region',city:'City',hood:'Neighbourhood',bulk:'Add many…',bulkD:'One name per line. They are added under the selected city (or region) and placed on the map automatically when possible.',bulkGo:'Add these',
+ edH:'Selected area',edEmpty:'Select an area in the list, or add one.',type:'Type',parent:'Inside',none:'— top level —',name:'Name (as locals write it)',nameEn:'English name',find:'Find on the map',search:'Search',lat:'Latitude',lng:'Longitude',clickMap:'Tip: click on the map to set the centre of the selected area.',radius:'Delivery radius',active:'Active (customers can choose it)',del:'Delete area',
+ s3:'Review and save',s3d:'These are the delivery zones customers will see. Saving publishes the setup to every KAI app (customer, store, courier and admin).',zone:'Delivery zone',within:'Inside',r:'Radius',save:'Save and publish',exp:'Export file',imp:'Import file',reset:'Back to Kifisia setup',
+ zones:n=>`${n} delivery zone${n===1?'':'s'}`,noZones:'No delivery zones yet. Add a city or neighbourhood with a map position.',savedAt:t=>'Saved and published at '+t+'. Open apps update automatically.',confirmReset:'Replace the current setup with the original Kifisia setup?',confirmDel:n=>`Delete “${n}” and everything inside it?`,
+ eName:'Give the area a name.',eDup:'Two delivery zones have the same name: ',ePos:'Set a map position (search, type, or click the map): ',eNoZone:'Add at least one active delivery zone with a map position.',eCur:'Currency must be a 3-letter ISO code, e.g. GBP.',eDial:'Phone code must be 1–4 digits.',
+ noMap:'The map could not load (no internet connection?). You can still type latitude and longitude.',searching:'Searching…',noRes:'Nothing found. Try another spelling, or click the map.',local:'Saved on this device (live sync is off here).',live:'Live: changes reach all apps.',bulkDone:(a,b)=>`Added ${a}; ${b} placed on the map.`,
+ newRegion:'New region',newCity:'New city',newHood:'New neighbourhood',impBad:'This file is not a KAI setup file.',imported:'Imported. Review it, then save.'},
+el:{title:'Ρύθμιση',toOps:'Κονσόλα διαχείρισης',loginH:'Σύνδεση διαχειριστή',loginD:'Μόνο οι διαχειριστές της ΚΑΙ αλλάζουν χώρα και περιοχές διανομής.',email:'Email διαχειριστή',pw:'Κωδικός',signIn:'Σύνδεση',notAdmin:'Ο λογαριασμός δεν είναι διαχειριστής ΚΑΙ.',badLogin:'Λάθος email ή κωδικός.',
+ s1:'Χώρα',s1d:'Ορίζει νόμισμα, κωδικό τηλεφώνου και αρχική γλώσσα για όλες τις εφαρμογές ΚΑΙ.',country:'Χώρα',cur:'Νόμισμα (κωδικός ISO)',dial:'Κωδικός τηλεφώνου',lang:'Αρχική γλώσσα',exPrice:'Παράδειγμα τιμής',exPhone:'Παράδειγμα τηλεφώνου',
+ s2:'Περιοχές',s2d:'Φτιάξτε τον χάρτη λειτουργίας της ΚΑΙ: περιφέρειες, πόλεις, γειτονιές. Οι πελάτες επιλέγουν από τις ενεργές περιοχές που δεν έχουν ενεργές υποπεριοχές (ζώνες διανομής).',region:'Περιφέρεια',city:'Πόλη',hood:'Γειτονιά',bulk:'Πολλές μαζί…',bulkD:'Ένα όνομα ανά γραμμή. Προστίθενται κάτω από την επιλεγμένη πόλη (ή περιφέρεια) και μπαίνουν στον χάρτη αυτόματα όπου γίνεται.',bulkGo:'Προσθήκη',
+ edH:'Επιλεγμένη περιοχή',edEmpty:'Επιλέξτε περιοχή από τη λίστα ή προσθέστε νέα.',type:'Είδος',parent:'Μέσα σε',none:'— κορυφή —',name:'Όνομα (όπως το γράφουν οι κάτοικοι)',nameEn:'Όνομα στα αγγλικά',find:'Εύρεση στον χάρτη',search:'Αναζήτηση',lat:'Γεωγρ. πλάτος',lng:'Γεωγρ. μήκος',clickMap:'Συμβουλή: πατήστε στον χάρτη για να ορίσετε το κέντρο της περιοχής.',radius:'Ακτίνα διανομής',active:'Ενεργή (οι πελάτες τη βλέπουν)',del:'Διαγραφή περιοχής',
+ s3:'Έλεγχος και αποθήκευση',s3d:'Αυτές είναι οι ζώνες διανομής που θα βλέπουν οι πελάτες. Η αποθήκευση δημοσιεύει τη ρύθμιση σε όλες τις εφαρμογές ΚΑΙ.',zone:'Ζώνη διανομής',within:'Μέσα σε',r:'Ακτίνα',save:'Αποθήκευση και δημοσίευση',exp:'Εξαγωγή αρχείου',imp:'Εισαγωγή αρχείου',reset:'Επαναφορά Κηφισιάς',
+ zones:n=>`${n} ζώνες διανομής`,noZones:'Δεν υπάρχουν ζώνες ακόμη. Προσθέστε πόλη ή γειτονιά με θέση στον χάρτη.',savedAt:t=>'Αποθηκεύτηκε και δημοσιεύτηκε στις '+t+'. Οι ανοιχτές εφαρμογές ενημερώνονται αυτόματα.',confirmReset:'Αντικατάσταση της ρύθμισης με την αρχική της Κηφισιάς;',confirmDel:n=>`Διαγραφή «${n}» και όσων περιέχει;`,
+ eName:'Δώστε όνομα στην περιοχή.',eDup:'Δύο ζώνες διανομής έχουν το ίδιο όνομα: ',ePos:'Ορίστε θέση στον χάρτη (αναζήτηση, πληκτρολόγηση ή κλικ): ',eNoZone:'Προσθέστε τουλάχιστον μία ενεργή ζώνη με θέση στον χάρτη.',eCur:'Το νόμισμα θέλει κωδικό 3 γραμμάτων, π.χ. EUR.',eDial:'Ο κωδικός τηλεφώνου θέλει 1–4 ψηφία.',
+ noMap:'Ο χάρτης δεν φόρτωσε (χωρίς internet;). Μπορείτε να γράψετε πλάτος και μήκος.',searching:'Αναζήτηση…',noRes:'Δεν βρέθηκε. Δοκιμάστε άλλη γραφή ή πατήστε στον χάρτη.',local:'Αποθηκεύεται σε αυτή τη συσκευή (χωρίς ζωντανό συγχρονισμό εδώ).',live:'Ζωντανά: οι αλλαγές φτάνουν σε όλες τις εφαρμογές.',bulkDone:(a,b)=>`Προστέθηκαν ${a}· ${b} μπήκαν στον χάρτη.`,
+ newRegion:'Νέα περιφέρεια',newCity:'Νέα πόλη',newHood:'Νέα γειτονιά',impBad:'Το αρχείο δεν είναι ρύθμιση ΚΑΙ.',imported:'Εισήχθη. Ελέγξτε και αποθηκεύστε.'}};
+let LANG='en';try{const q=new URLSearchParams(location.search).get('lang');LANG=(q==='el'||q==='en')?q:(localStorage.getItem('amg-lang')||((navigator.language||'').startsWith('el')?'el':'en'))}catch(e){}
+const t=(k,...a)=>{const v=T[LANG][k];return typeof v==='function'?v(...a):(v==null?k:v)};
+const TN=()=>({region:t('region'),city:t('city'),hood:t('hood')});
+
+let C=(()=>{const b=bus.read();const c=b.regions&&b.regions.main;return c&&c.v?JSON.parse(JSON.stringify(c)):DEF()})();
+let SEL=null,dirty=false;
+const kids=id=>C.areas.filter(a=>a.parent===id);
+const byId=id=>C.areas.find(a=>a.id===id);
+const nid=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const isZone=a=>a.on!==false&&a.type!=='region'&&!C.areas.some(x=>x.parent===a.id&&x.on!==false);
+const hasPos=a=>a.lat!==''&&a.lng!==''&&a.lat!=null&&a.lng!=null&&isFinite(+a.lat)&&isFinite(+a.lng);
+const pathOf=a=>{const p=[];let x=a&&byId(a.parent);while(x){p.unshift(x.name);x=byId(x.parent)}return p.join(' › ')};
+function touch(){dirty=true;$('saved').textContent='';drawTree();drawSum();drawMap()}
+
+/* ---------- step 1: country ---------- */
+function drawCountry(){$('ctry').innerHTML=CT.map(c=>`<option value="${c[0]}" ${c[0]===C.country?'selected':''}>${esc(c[1])} (+${c[2]}, ${c[3]})</option>`).join('');
+ if(!CT.some(c=>c[0]===C.country))$('ctry').insertAdjacentHTML('afterbegin',`<option value="${esc(C.country)}" selected>${esc(C.country)}</option>`);
+ $('cur').value=C.currency;$('dial').value=C.dial;$('dlang').value=C.lang||'en';drawEx()}
+function drawEx(){let p='';try{p=new Intl.NumberFormat((C.lang==='el'?'el':'en')+'-'+C.country,{style:'currency',currency:C.currency}).format(12.5)}catch(e){p='—'}
+ $('ex1').innerHTML=`${esc(t('exPrice'))}: <b>${esc(p)}</b> · ${esc(t('exPhone'))}: <b>+${esc(C.dial)} …</b>`}
+$('ctry').onchange=e=>{const c=CT.find(x=>x[0]===e.target.value);if(!c)return;C.country=c[0];C.dial=c[2];C.currency=c[3];C.lang=c[4];C.center=[c[5],c[6]];C.zoom=c[7];drawCountry();touch();if(MAP)MAP.setView(C.center,C.zoom)};
+$('cur').oninput=e=>{C.currency=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');drawEx();dirty=true};
+$('dial').oninput=e=>{C.dial=e.target.value.replace(/\D/g,'');drawEx();dirty=true};
+$('dlang').onchange=e=>{C.lang=e.target.value;drawEx();dirty=true};
+
+/* ---------- step 2: areas ---------- */
+function drawTree(){const TNm=TN();const li=a=>{const ch=kids(a.id);const z=isZone(a)&&hasPos(a);
+ return `<li><div class="node ${SEL===a.id?'sel':''} ${a.on===false?'off':''}" data-id="${a.id}"><span class="k ${a.type}">${esc(TNm[a.type])}</span><span class="nm">${esc(a.name||'—')}${a.en&&a.en!==a.name?` <span style="color:var(--mut)">· ${esc(a.en)}</span>`:''}</span>${z?`<span class="z">● ${esc(+a.r||0)} km</span>`:''}</div>${ch.length?`<ul>${ch.map(li).join('')}</ul>`:''}</li>`};
+ const roots=C.areas.filter(a=>!a.parent||!byId(a.parent));
+ $('tree').innerHTML=roots.length?roots.map(li).join(''):`<li class="empty">${esc(t('noZones'))}</li>`}
+$('tree').onclick=e=>{const n=e.target.closest('.node');if(!n)return;select(n.dataset.id,true)};
+function add(type){const s=byId(SEL);let parent=null;
+ if(type==='city')parent=s?(s.type==='region'?s.id:s.type==='city'?s.parent:(byId(s.parent)||{}).parent||null):null;
+ if(type==='hood')parent=s?(s.type==='hood'?s.parent:s.id):null;
+ const p=byId(parent),c=MAP?MAP.getCenter():null;
+ const a={id:nid(),type,parent,name:'',en:'',lat:p?+p.lat:(c?+c.lat.toFixed(5):C.center[0]),lng:p?+p.lng:(c?+c.lng.toFixed(5):C.center[1]),r:type==='region'?25:type==='city'?4:1.5,on:true,fresh:true};
+ a.name=t(type==='region'?'newRegion':type==='city'?'newCity':'newHood');C.areas.push(a);SEL=a.id;touch();drawEd();$('eName').focus();$('eName').select()}
+$('addRegion').onclick=()=>add('region');$('addCity').onclick=()=>add('city');$('addHood').onclick=()=>add('hood');
+$('bulkBtn').onclick=()=>$('bulk').classList.toggle('hide');
+$('bulkGo').onclick=async()=>{const names=$('bulkT').value.split(/\n/).map(x=>x.trim()).filter(Boolean);if(!names.length)return;
+ const s=byId(SEL);const parent=s?(s.type==='hood'?s.parent:s.id):null,p=byId(parent);let placed=0;const made=[];
+ for(const n of names){const a={id:nid(),type:p&&p.type==='region'?'city':'hood',parent,name:n,en:'',lat:'',lng:'',r:1.5,on:true};C.areas.push(a);made.push(a)}
+ touch();$('bulkSt').textContent=t('searching');
+ for(const a of made){const ctx=[p&&(p.en||p.name),p&&byId(p.parent)&&(byId(p.parent).en||byId(p.parent).name)].filter(Boolean).join(', ');
+  const r=await geo(a.name+(ctx?', '+ctx:''),1);if(r&&r[0]){a.lat=+(+r[0].lat).toFixed(5);a.lng=+(+r[0].lon).toFixed(5);placed++;touch()}await new Promise(o=>setTimeout(o,1100))}
+ $('bulkSt').textContent=t('bulkDone',made.length,placed);$('bulkT').value=''};
+
+function select(id,pan){SEL=id;drawTree();drawEd();drawMap();const a=byId(id);if(pan&&MAP&&a&&hasPos(a))MAP.flyTo([+a.lat,+a.lng],a.type==='region'?10:a.type==='city'?12:14,{duration:.5})}
+function drawEd(){const a=byId(SEL);$('edEmpty').classList.toggle('hide',!!a);$('edForm').classList.toggle('hide',!a);if(!a)return;
+ const TNm=TN();for(const o of $('eType').options)o.textContent=TNm[o.value];$('eType').value=a.type;
+ const desc=new Set();(function walk(id){for(const k of kids(id)){desc.add(k.id);walk(k.id)}})(a.id);
+ $('eParent').innerHTML=`<option value="">${esc(t('none'))}</option>`+C.areas.filter(x=>x.id!==a.id&&!desc.has(x.id)&&x.type!=='hood').map(x=>`<option value="${x.id}" ${a.parent===x.id?'selected':''}>${esc(TNm[x.type]+': '+x.name)}</option>`).join('');
+ $('eName').value=a.name||'';$('eEn').value=a.en||'';$('eLat').value=a.lat;$('eLng').value=a.lng;$('eR').value=+a.r||1;$('eRv').textContent=(+a.r||1)+' km';$('eOn').checked=a.on!==false;$('q').value='';$('qRes').classList.add('hide');$('eErr').textContent=''}
+const cur=()=>byId(SEL);
+$('eType').onchange=e=>{const a=cur();a.type=e.target.value;touch()};
+$('eParent').onchange=e=>{const a=cur();a.parent=e.target.value||null;touch()};
+$('eName').oninput=e=>{const a=cur();a.name=e.target.value.trim();delete a.fresh;touch()};
+$('eEn').oninput=e=>{cur().en=e.target.value.trim();touch()};
+$('eLat').oninput=e=>{const v=e.target.value.replace(',','.');cur().lat=v===''?'':+v;touch()};
+$('eLng').oninput=e=>{const v=e.target.value.replace(',','.');cur().lng=v===''?'':+v;touch()};
+$('eR').oninput=e=>{cur().r=+e.target.value;$('eRv').textContent=e.target.value+' km';touch()};
+$('eOn').onchange=e=>{cur().on=e.target.checked;touch()};
+$('eDel').onclick=()=>{const a=cur();if(!a||!confirm(t('confirmDel',a.name)))return;const gone=new Set([a.id]);let ch=true;while(ch){ch=false;for(const x of C.areas)if(!gone.has(x.id)&&gone.has(x.parent)){gone.add(x.id);ch=true}}
+ C.areas=C.areas.filter(x=>!gone.has(x.id));SEL=null;touch();drawEd()};
+
+/* place search (OpenStreetMap Nominatim) */
+async function geo(q,n){try{const cc=String(C.country||'').toLowerCase();const u='https://nominatim.openstreetmap.org/search?format=json&limit='+(n||6)+'&accept-language='+(LANG==='el'?'el,en':'en')+(cc?'&countrycodes='+cc:'')+'&q='+encodeURIComponent(q);
+ const r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)return null;return await r.json()}catch(e){return null}}
+async function search(){const a=cur(),q=$('q').value.trim()||a.en||a.name;if(!q)return;const box=$('qRes');box.classList.remove('hide');box.innerHTML=`<button disabled>${esc(t('searching'))}</button>`;
+ const r=await geo(q,6);if(!r||!r.length){box.innerHTML=`<button disabled>${esc(t('noRes'))}</button>`;return}
+ box.innerHTML=r.map((x,i)=>`<button data-i="${i}">${esc(x.display_name)}</button>`).join('');
+ box.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const x=r[+b.dataset.i];a.lat=+(+x.lat).toFixed(5);a.lng=+(+x.lon).toFixed(5);
+  if(!a.name||a.fresh){a.name=(x.name||x.display_name.split(',')[0]);delete a.fresh}
+  if(x.boundingbox){const bb=x.boundingbox.map(Number),dk=Math.max(km([bb[0],bb[2]],[bb[1],bb[3]])/2,.4);a.r=+Math.min(25,dk).toFixed(1)}
+  box.classList.add('hide');touch();drawEd();if(MAP)MAP.flyTo([a.lat,a.lng],a.type==='region'?10:a.type==='city'?12:14,{duration:.5})}}
+$('qGo').onclick=search;$('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search()}};
+function km(p,q){const r=Math.PI/180,dl=(q[0]-p[0])*r,dg=(q[1]-p[1])*r,a=Math.sin(dl/2)**2+Math.cos(p[0]*r)*Math.cos(q[0]*r)*Math.sin(dg/2)**2;return 12742*Math.asin(Math.sqrt(a))}
+
+/* ---------- map ---------- */
+let MAP=null,LAYER=null;
+function initMap(){if(!window.L){$('map').style.display='none';$('noMap').style.display='grid';return}
+ MAP=L.map('map',{zoomControl:true}).setView(C.center||[38.087,23.81],C.zoom||12);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(MAP);
+ LAYER=L.layerGroup().addTo(MAP);
+ MAP.on('click',e=>{const a=cur();if(!a)return;a.lat=+e.latlng.lat.toFixed(5);a.lng=+e.latlng.lng.toFixed(5);touch();drawEd()});
+ MAP.on('moveend',()=>{const c=MAP.getCenter();C.center=[+c.lat.toFixed(4),+c.lng.toFixed(4)];C.zoom=MAP.getZoom()});
+ drawMap();const z=C.areas.filter(a=>isZone(a)&&hasPos(a));if(z.length){try{MAP.fitBounds(L.featureGroup(z.map(a=>L.circle([+a.lat,+a.lng],{radius:(+a.r||1)*1000}))).getBounds(),{padding:[30,30]})}catch(e){}}}
+function drawMap(){if(!MAP)return;LAYER.clearLayers();
+ for(const a of C.areas){if(!hasPos(a))continue;const s=a.id===SEL,z=isZone(a),off=a.on===false;
+  const col=off?'#999':a.type==='region'?'#7a5a6d':a.type==='city'?'#3A2433':'#b98a1f';
+  if(a.type==='region'&&!s)continue;
+  const c=L.circle([+a.lat,+a.lng],{radius:(+a.r||1)*1000,color:s?'#E3B04B':col,weight:s?3:z?2:1,dashArray:z?null:'5 6',fillColor:col,fillOpacity:off?.03:z?.14:.04}).addTo(LAYER);
+  c.bindTooltip(esc(a.name)+(z?' · '+(+a.r)+' km':''),{direction:'top'});c.on('click',ev=>{L.DomEvent.stopPropagation(ev);select(a.id,false)});
+  if(s)L.circleMarker([+a.lat,+a.lng],{radius:5,color:'#E3B04B',fillColor:'#fff',fillOpacity:1,weight:3}).addTo(LAYER)}}
+
+/* ---------- step 3: review and save ---------- */
+function problems(){const p=[];if(!/^[A-Z]{3}$/.test(C.currency))p.push(t('eCur'));if(!/^\d{1,4}$/.test(C.dial))p.push(t('eDial'));
+ const Z=C.areas.filter(isZone);if(C.areas.some(a=>!a.name))p.push(t('eName'));
+ const nopos=Z.filter(a=>!hasPos(a));if(nopos.length)p.push(t('ePos')+nopos.map(a=>a.name).join(', '));
+ const seen={},dup=new Set();for(const a of Z){const k=a.name.toLowerCase();if(seen[k])dup.add(a.name);seen[k]=1}if(dup.size)p.push(t('eDup')+[...dup].join(', '));
+ if(!Z.some(hasPos))p.push(t('eNoZone'));return p}
+function drawSum(){const Z=C.areas.filter(a=>isZone(a));
+ $('sum').innerHTML=Z.length?`<b>${esc(t('zones',Z.length))}</b><table class="sum"><thead><tr><th>${esc(t('zone'))}</th><th>${esc(t('within'))}</th><th>${esc(t('r'))}</th></tr></thead><tbody>${Z.map(a=>`<tr><td>${esc(a.name)}${a.en&&a.en!==a.name?`<br><span style="color:var(--mut)">${esc(a.en)}</span>`:''}</td><td>${esc(pathOf(a))}</td><td>${hasPos(a)?esc(+a.r)+' km':'<span style="color:var(--bad)">?</span>'}</td></tr>`).join('')}</tbody></table>`:`<div class="empty">${esc(t('noZones'))}</div>`;
+ $('sErr').innerHTML=dirty?problems().map(esc).join('<br>'):''}
+$('save').onclick=()=>{const p=problems();if(p.length){$('sErr').innerHTML=p.map(esc).join('<br>');return}
+ const out=JSON.parse(JSON.stringify(C));out.v=1;out.updated=Date.now();out.areas=out.areas.map(a=>{delete a.fresh;a.lat=+a.lat;a.lng=+a.lng;a.r=+a.r;a.on=a.on!==false;return a});
+ bus.write(b=>{b.regions=b.regions&&typeof b.regions==='object'&&!Array.isArray(b.regions)?b.regions:{};b.regions.main=out;b.audit=b.audit||[];b.audit.unshift({t:Date.now(),who:'setup',what:'Country and areas saved: '+out.country+', '+out.areas.filter(isZone).length+' zones'});b.audit.length=Math.min(b.audit.length,300)});
+ try{localStorage.setItem('amg-lang',out.lang)}catch(e){}
+ C=out;dirty=false;$('sErr').textContent='';$('saved').textContent=t('savedAt',new Date().toLocaleTimeString(LANG==='el'?'el-GR':'en-GB',{hour:'2-digit',minute:'2-digit'}))};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(C,null,1)],{type:'application/json'}));a.download='kai-setup-'+C.country+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const c=JSON.parse(rd.result);if(!c||!Array.isArray(c.areas)||!c.currency)throw 0;C=c;C.v=1;SEL=null;drawAll();touch();$('saved').textContent=t('imported');if(MAP)MAP.setView(C.center||MAP.getCenter(),C.zoom||11)}catch(x){$('sErr').textContent=t('impBad')}};rd.readAsText(f);e.target.value=''};
+$('reset').onclick=()=>{if(!confirm(t('confirmReset')))return;C=DEF();SEL=null;drawAll();touch();if(MAP)MAP.setView(C.center,C.zoom)};
+
+/* ---------- language, sign-in, start ---------- */
+function drawAll(){document.documentElement.lang=LANG;for(const e of document.querySelectorAll('[data-i]'))e.textContent=t(e.dataset.i);for(const b of document.querySelectorAll('[data-lang]'))b.classList.toggle('on',b.dataset.lang===LANG);
+ $('st').textContent=window.AMGSync&&AMGSync.on?t('live'):t('local');drawCountry();drawTree();drawEd();drawSum()}
+document.querySelector('header').onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;LANG=b.dataset.lang;try{localStorage.setItem('amg-lang',LANG)}catch(x){}drawAll()};
+function start(){$('login').classList.add('hide');$('app').classList.remove('hide');drawAll();if(!MAP)initMap();else MAP.invalidateSize()}
+function needLogin(){$('app').classList.add('hide');$('login').classList.remove('hide');drawAll()}
+if(window.AMGSync&&AMGSync.on){needLogin();
+ document.addEventListener('amg-sync',e=>{if(e.detail&&e.detail.role==='admin'){const b=bus.read(),c=b.regions&&b.regions.main;if(c&&c.v&&!dirty){C=JSON.parse(JSON.stringify(c))}start()}else if(e.detail&&e.detail.ready&&AMGSync.user){$('lerr').textContent=t('notAdmin')}});
+ $('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';const f=e.target;try{const a=await AMGSync.auth();await a.signInWithEmailAndPassword(f.email.value.trim().toLowerCase(),f.pw.value)}catch(x){$('lerr').textContent=t('badLogin')}};
+}else start();
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+</script>
+</body>
+</html>

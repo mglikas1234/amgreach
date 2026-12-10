@@ -87,6 +87,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
     // Shop settings everyone can read: the shop itself or an administrator may change them.
+    match /amg_regions/{id} { allow read: if true; allow write: if isAdmin(); }
     match /amg_terms/{id}  { allow read: if true; allow write: if isAdmin() || shopOk(id); }
     match /amg_bogo/{id}   { allow read: if true; allow write: if isAdmin() || shopOk(id); }
     match /amg_offers/{id} { allow read: if true; allow write: if isAdmin() || shopOk(id); }
