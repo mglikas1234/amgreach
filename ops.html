@@ -442,7 +442,7 @@ Object.assign(T.en,{joinH:'We are hiring couriers',joinP:'Deliver with ΚΑΙ in
  payL:'Πληρωμή',pCash:'Μετρητά',pPos:'Κάρτα στην παράδοση (POS)',pApp:'Κάρτα μέσα από την εφαρμογή',appNote:'Πρωτότυπο: δεν γίνεται πραγματική χρέωση και δεν ζητούνται στοιχεία κάρτας.',
  pickAt:(r,a)=>`Παραλαβή από ${r}, ${a}`,placeBtn:v=>`Παραγγελία · ${v}`,errName:'Συμπλήρωσε το όνομά σου.',errPhone:'Συμπλήρωσε έγκυρο 10ψήφιο τηλέφωνο.',errAddr:'Συμπλήρωσε τη διεύθυνσή σου.',
  okT:'Η παραγγελία στάλθηκε!',okSub:(ids,m)=>`Παραγγελία ${ids} · εκτίμηση ${m}`,okDel:a=>`Διανομή στη διεύθυνση ${a}`,okPick:'Θα σε περιμένει έτοιμη στο κατάστημα',track:'Παρακολούθηση παραγγελίας',minR:(a,b)=>`${a}–${b} λεπτά`,saveMe:'Θυμήσου τα στοιχεία μου σε αυτή τη συσκευή',emptyB:'Το καλάθι είναι άδειο. Πάτα «Προσθήκη» σε ένα πιάτο.'});
-const S={lang:'el'};try{S.lang=localStorage.getItem('amg-lang')||((navigator.language||'').startsWith('el')?'el':'en')}catch(e){}
+const S={lang:'el'};try{S.lang=(function(){try{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='el'){localStorage.setItem('amg-lang',q);return q}}catch(e){}return null})()||localStorage.getItem('amg-lang')||((navigator.language||'').startsWith('el')?'el':'en')}catch(e){}
 const L=()=>S.lang==='el'?1:0,t=(k,...a)=>{const v=T[S.lang][k];return typeof v==='function'?v(...a):v};
 const eur=v=>new Intl.NumberFormat(S.lang==='el'?'el-GR':'en-IE',{style:'currency',currency:'EUR'}).format(v);
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
