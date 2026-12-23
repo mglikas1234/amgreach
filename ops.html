@@ -809,7 +809,7 @@ S.grp='';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-grp]');if(!b)return;S.grp=b.dataset.grp===S.grp?'':b.dataset.grp;render();if(S.grp){const sh=document.getElementById('shops');if(sh)sh.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}});
 /* Shop delivery settings chosen in the store app: extra delivery areas and average delivery time */
 let _dzC=null,_dzT=0;const DZ=()=>{const n=Date.now();if(!_dzC||n-_dzT>1500){const T0=bus.read().terms||{},o={};for(const k in T0){const z=T0[k]&&T0[k].dz;if(z)o[k]=z}_dzC=o;_dzT=n}return _dzC};
-const dzAreas=k=>{const z=DZ()[k];return z&&Array.isArray(z.areas)?z.areas:[]},dzMin=k=>{const z=DZ()[k];return z&&+z.dmin>0?Math.round(+z.dmin):0};
+const dzAreas=k=>{const z=DZ()[k];return z&&Array.isArray(z.areas)?z.areas:[]},dzMin=k=>{const z=DZ()[k];return z&&+z.dmin>0?Math.round(+z.dmin):40};
 const dzServes=(k,AS)=>AS.includes(ZONE[k])||dzAreas(k).some(a=>AS.includes(a));
 const homeBase=()=>{const AS=S.areas,local=Object.keys(R).filter(k=>dzServes(k,AS));return {local,base:local.length?local:[...new Set(AS.flatMap(a=>SERVE[a]||[]))]}};
 function homeRender(){const li=L(),home=S.rest==='all',AS=S.areas;document.body.classList.toggle('home',home);
