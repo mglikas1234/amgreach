@@ -138,7 +138,7 @@ html[data-app=customer] nav.tabs,html[data-app=customer] nav.bottom{display:none
 .note{font-size:13px;color:var(--mut);margin-top:16px}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){#cartbar{bottom:68px}.tabs{display:none}nav.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);z-index:5}
-nav.bottom a{flex:1;text-align:center;padding:12px 4px 16px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:600;min-height:56px}nav.bottom a.on{color:var(--red)}
+nav.bottom{overflow-x:auto;scrollbar-width:none}nav.bottom::-webkit-scrollbar{display:none}nav.bottom a{flex:1 0 auto;white-space:nowrap;text-align:center;padding:12px 10px 16px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:600;min-height:56px}nav.bottom a.on{color:var(--red)}
 header{padding-bottom:14px}.brand{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.bar>i{transition:none}}
 .lang{display:flex;gap:2px;background:rgba(255,255,255,.18);border-radius:99px;padding:3px;margin-left:auto}
