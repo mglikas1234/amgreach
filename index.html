@@ -698,11 +698,12 @@ function ddHtml(id,label,opts,sel,ph){const sum=sel.length?opts.filter(o=>sel.in
  return `<div class="dd" id="${id}"><span class="ddl">${esc(label)}</span><button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="${!!ddOpen[id]}" data-dd="${id}"><span>${esc(sum)}</span><i aria-hidden="true">▾</i></button><div class="ddp" ${ddOpen[id]?'':'hidden'} role="listbox" aria-multiselectable="true">${opts.map(([v,tx,c])=>`<label class="ddo"><input type="checkbox" data-ddv="${id}|${v}" ${sel.includes(v)?'checked':''}><span>${esc(tx)}</span>${c!=null?`<small>${c}</small>`:''}</label>`).join('')||`<p class="desc" style="padding:8px">${esc(tt('Choose an area first.','Επιλέξτε πρώτα περιοχή.'))}</p>`}<div class="ddf"><button type="button" class="chip" data-ddclr="${id}">${esc(tt('Clear','Καθαρισμός'))}</button><button type="button" class="btn" data-ddok="${id}">OK</button></div></div></div>`}
 const kwTest=m=>S.kws.some(k=>{const re=kwRe(k);return re&&re.test(hay(m))});
 const kwLabel=k=>{const x=KWS.find(y=>y[0]===k)||[];return L()?x[2]:x[1]};
-function carDots(n){const dl=$('deals'+n),c=dl.children.length;$('dots'+n).innerHTML=c>1?[...Array(c)].map((_,i)=>`<button class="dot" data-dot="${n}|${i}" aria-label="${i+1}/${c}"></button>`).join(''):'';document.querySelectorAll(`[data-cp="${n}"],[data-cn="${n}"]`).forEach(b=>b.hidden=c<2);carSync(n)}
-function carIdx(n){const dl=$('deals'+n),c=[...dl.children];if(!c.length)return 0;const x=dl.scrollLeft;let b=0,bd=1e9;c.forEach((el,i)=>{const d=Math.abs(el.offsetLeft-dl.offsetLeft-x);if(d<bd){bd=d;b=i}});return b}
-function carGo(n,i){const dl=$('deals'+n),c=dl.children;if(!c.length)return;i=(i+c.length)%c.length;dl.scrollTo({left:c[i].offsetLeft-dl.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function carPages(n){const dl=$('deals'+n),k=[...dl.children];if(!k.length)return 0;const max=dl.scrollWidth-dl.clientWidth;if(max<4)return 1;return k.filter(el=>el.offsetLeft-dl.offsetLeft<max-2).length+1}
+function carDots(n){const dl=$('deals'+n),c=Math.min(dl.children.length,carPages(n));$('dots'+n).innerHTML=c>1?[...Array(c)].map((_,i)=>`<button class="dot" data-dot="${n}|${i}" aria-label="${i+1}/${c}"></button>`).join(''):'';document.querySelectorAll(`[data-cp="${n}"],[data-cn="${n}"]`).forEach(b=>b.hidden=c<2);carSync(n)}
+function carIdx(n){const dl=$('deals'+n),c=[...dl.children].slice(0,Math.max(1,carPages(n)));if(!c.length)return 0;const x=dl.scrollLeft,max=dl.scrollWidth-dl.clientWidth;if(c.length>1&&x>=max-3)return c.length-1;let b=0,bd=1e9;c.forEach((el,i)=>{const d=Math.abs(el.offsetLeft-dl.offsetLeft-x);if(d<bd){bd=d;b=i}});return b}
+function carGo(n,i){const dl=$('deals'+n),c=dl.children,P=carPages(n);if(!c.length||P<2)return;i=(i+P)%P;dl.scrollTo({left:c[i].offsetLeft-dl.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 function carSync(n){const i=carIdx(n);document.querySelectorAll(`#dots${n} .dot`).forEach((d,j)=>d.setAttribute('aria-current',j===i?'true':'false'))}
-function carSet(n,html,title){$('cs'+n).hidden=!html;$('ch'+n).textContent=title;const dl=$('deals'+n);if(dl._h!==html){dl._h=html;dl.innerHTML=html;carDots(n)}}
+function carSet(n,html,title){$('cs'+n).hidden=!html;$('ch'+n).textContent=title;const dl=$('deals'+n);if(dl._h!==html){dl._h=html;dl.innerHTML=html;carDots(n);requestAnimationFrame(()=>carDots(n));setTimeout(()=>carDots(n),400)}}
 const carHold={1:false,2:false};
 // ================= AI Agent search: free text -> areas, search items, plain words, price, free delivery, offers =================
 S.q=[];S.maxP=0;S.free=false;S.deal=false;S.aiSay='';
@@ -14467,6 +14468,7 @@ function coSubmit(e){e.preventDefault();coRead();const c=S.co,f=$('coF');let err
 document.addEventListener('change',e=>{if(e.target.closest('#coF'))coSync()});
 document.addEventListener('input',e=>{if(e.target.closest('#coF')){coRead();{const a=$('addrMap');if(a)a.href=gmap(encodeURIComponent([S.co.addr||'',S.co.area].filter(Boolean).join(', ')))}$('coErr').textContent=''}});
 document.addEventListener('submit',e=>{if(e.target.id==='coF')coSubmit(e)});
+addEventListener('resize',()=>{clearTimeout(window._carR);window._carR=setTimeout(()=>{for(const n of [1])if($('deals'+n))carDots(n)},150)});
 for(const n of [1]){const dl=$('deals'+n),car=dl.parentElement;dl.addEventListener('scroll',()=>{clearTimeout(dl._t);dl._t=setTimeout(()=>carSync(n),80)});
  car.addEventListener('pointerenter',()=>carHold[n]=true);car.addEventListener('pointerleave',()=>carHold[n]=false);car.addEventListener('focusin',()=>carHold[n]=true);car.addEventListener('focusout',()=>carHold[n]=false);car.addEventListener('touchstart',()=>{carHold[n]=true;clearTimeout(car._t);car._t=setTimeout(()=>carHold[n]=false,8000)},{passive:true});
  dl.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){carGo(n,carIdx(n)+1);e.preventDefault()}if(e.key==='ArrowLeft'){carGo(n,carIdx(n)-1);e.preventDefault()}})}
@@ -15167,13 +15169,13 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 #cs1.kaiban .deal.ofs>*:not(.ofimg){max-width:56%;position:relative}
 @media(min-width:760px){#cs1.kaiban .deal{flex-basis:calc(50% - 6px)}}
 .aochips{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;gap:8px;padding:10px 12px;margin:2px 0 4px;background:var(--red);border-radius:16px;scrollbar-width:none}
-.aochips::-webkit-scrollbar{display:none}
+.aochips::-webkit-scrollbar{display:none} @media(min-width:760px){.aochips{flex-wrap:wrap;overflow-x:visible}}
 .aochips .aio.chip{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start;font-size:14px;font-weight:600;min-height:44px;padding:9px 15px;background:#fff;color:#2a1a24;border:0}
 .aochips .aio.chip:hover,.aochips .aio.chip:focus-visible{background:#e3b04b}
 `;document.head.appendChild(st)})();
 (()=>{const cs=$('cs1'),ht=$('homeTop');if(cs&&ht&&APP==='customer'){ht.insertBefore(cs,ht.firstChild);cs.classList.add('kaiban');const sb=document.createElement('div');sb.id='shopBan';sb.className='shopban';sb.hidden=true;cs.after(sb);const am=$('aiMsgs'),kw=$('aiKw'),rc=document.querySelector('.airecs'),fb=$('aiBox');const ab=document.createElement('div');ab.id='areaBan';ab.className='areaban';kw.before(ab);am.after(sb);if(rc)kw.after(rc);if(fb){(rc||kw).after(fb);fb.hidden=false;fb.style.display=''}}})();
 // the keyword strip slides by itself, and stops while the customer touches it
-setInterval(()=>{const c=document.querySelector('#aiKw .aochips');if(!c||c.matches(':hover')||c._hold||document.hidden)return;const max=c.scrollWidth-c.clientWidth;if(max<8)return;c.scrollTo({left:c.scrollLeft>=max-4?0:Math.min(max,c.scrollLeft+160),behavior:'smooth'})},3500);
+setInterval(()=>{const c=null;if(!c)return;const max=c.scrollWidth-c.clientWidth;if(max<8)return;c.scrollTo({left:c.scrollLeft>=max-4?0:Math.min(max,c.scrollLeft+160),behavior:'smooth'})},3500);
 document.addEventListener('touchstart',e=>{const c=e.target.closest&&e.target.closest('.aochips');if(c){c._hold=true;clearTimeout(c._ht);c._ht=setTimeout(()=>{c._hold=false},8000)}},{passive:true});
 addEventListener('hashchange',route);setInterval(()=>{try{chTick()}catch(e){}},3000);route();applyLang();
 /* Customer: search shops by name, street, area or kind of food */
