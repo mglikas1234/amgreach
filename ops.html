@@ -3208,7 +3208,7 @@ if($('pAdd')){$('pAdd').addEventListener('click',profForm);$('locGo').addEventLi
 $('pf').addEventListener('click',e=>{if(e.target.id==='pf'||e.target.id==='pfX')$('pf').hidden=true});document.addEventListener('submit',e=>{if(e.target.id==='pfF')profSubmit(e)});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-pact]');if(!a)return;const [k,pid]=a.dataset.pact.split('|');bus.write(b=>{const p=b.couriers[pid];if(!p)return;p.st=k==='ok'||k==='act'?'active':k==='no'?'rejected':'paused';if(p.st!=='active')p.shift=false});log('ops',k==='ok'?'profOk':k==='no'?'profNo':'profSt',bus.read().couriers[pid].name);profRender()});
 try{const im=JSON.stringify(Object.fromEntries(M.filter(m=>m.img&&!m.pk).map(m=>[m.id,m.img])));if(localStorage.getItem('amg-imgs')!==im)localStorage.setItem('amg-imgs',im)}catch(e){}
-bus.write(b=>{b.shopsInfo=Object.fromEntries(Object.entries(R).map(([k,r])=>[k,{n:r.n,a:r.a,c:r.c,z:ZONE[k],sc:SC[k]||[],ty:r.ty||'food',w:r.w||null,min:MIN0[k],dl:DEAL0[k]||null}]));if(!b.catalog||b.catalog.length!==M.filter(m=>!m.of).length)b.catalog=M.filter(m=>!m.of).map(m=>[m.id,m.r,m.c?m.c[0]:'',m.c?m.c[1]:'',m.n[0],m.n[1],m.p0!=null?m.p0:m.p].map((x,i)=>i>3&&i<6&&i===4&&x===m.n[1]?0:x))});
+bus.write(b=>{b.shopsInfo=Object.fromEntries(Object.entries(R).map(([k,r])=>[k,{n:r.n,a:r.a,c:r.c,z:ZONE[k],sc:SC[k]||[],ty:r.ty||'food',w:r.w||null,min:MIN0[k],dl:DEAL0[k]||null}]));delete b.catalog /* menus now in cat/<shop>.json (too big for localStorage) */});
 
 let AU={v:'choose',next:null,pend:null,err:''};
 const me=()=>AUTH.sess('customer');

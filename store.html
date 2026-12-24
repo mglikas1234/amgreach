@@ -104,7 +104,8 @@ const eur=v=>new Intl.NumberFormat(KAI_CUR==='EUR'&&KAI_CC==='GR'?(LANG==='el'?'
 let ONLYUN=false,TF=null,SHOP=null,TAB='today',PER='day',PREP={},WHY={},ERR='',MSG='',lastH='',seen=new Set(),OF={kind:'new',q:{},img:''};
 let _org=null,_orgT=0;const ORIG=()=>{if(!_org||Date.now()-_orgT>5000){try{_org=JSON.parse(localStorage.getItem('amg-imgs'))||{}}catch(e){_org={}}_orgT=Date.now()}return Object.assign({},_org,PK)};
 const PK={},PKL={};function pack(k,w){if(!w||PKL[k])return;PKL[k]=1;fetch('img/'+w+'.json').then(x=>x.ok?x.json():null).then(o=>{if(!o)return;for(const [i,d] of Object.entries(o))PK[k+'_'+i]=d;lastH='';render()}).catch(()=>{})}
-const catOf=b=>(b.catalog||[]).map(a=>Array.isArray(a)?{id:a[0],r:a[1],c:a[2]||a[3]?[a[2]||a[3],a[3]]:null,n:[a[4]||a[5],a[5]],p:a[6]}:a);
+const CATF={};function catLoad(k){if(!k||CATF[k])return;CATF[k]=[];fetch('cat/'+k+'.json').then(x=>x.ok?x.json():[]).then(a=>{CATF[k]=a||[];lastH='';render()}).catch(()=>{})}
+const catOf=b=>{catLoad(SHOP);const s0=CATF[SHOP]&&CATF[SHOP].length?CATF[SHOP]:(b.catalog||[]);return s0.map(a=>Array.isArray(a)?{id:a[0],r:a[1],c:a[2]||a[3]?[a[2]||a[3],a[3]]:null,n:[a[4]||a[5],a[5]],p:a[6]}:a)};
 const PAGE=()=>(location.hash||'').slice(1);
 const MGR=()=>{const u=AUTH.sess('store');return !!(u&&u.shop==='*')};
 function syncShop(){const u=AUTH.sess('store'),pg=PAGE();if(MGR()){if(pg&&SYNC()&&AMGSync.mgr&&AMGSync.shop!==pg)AMGSync.pickShop(pg);SHOP=pg||null;return}SHOP=u&&u.shop===pg?pg:null}
