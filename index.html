@@ -15161,7 +15161,7 @@ function route(){const v=(location.hash||'#order').slice(1);const ok=APP==='cust
 
 function areaBan(){const el=$('areaBan');if(!el)return;const A=S.aOpts||[];const h=`<div class="arb" role="group" aria-label="${esc(tt('Areas','Περιοχές'))}">${A.map(([a,l,n])=>`<button type="button" class="arc ${S.areas.includes(a)?'on':''}" data-area="${esc(a)}" aria-pressed="${S.areas.includes(a)}">📍 ${esc(l)} <small>${n}</small></button>`).join('')}</div>`;if(el._h!==h){el._h=h;el.innerHTML=h}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-area],[data-kw]');if(!a)return;
- if(a.dataset.area){const v=a.dataset.area;S.areas=S.areas.includes(v)?S.areas.filter(x=>x!==v):[...S.areas,v];S.area=S.areas[0]||'';try{localStorage.setItem('amg-area-manual','1')}catch(_){}saveAreas();render();return}
+ if(a.dataset.area){const v=a.dataset.area;S.areas=S.areas.length===1&&S.areas[0]===v?[]:[v];S.area=S.areas[0]||'';try{localStorage.setItem('amg-area-manual','1')}catch(_){}saveAreas();render();return}
  const k=a.dataset.kw;S.kws=S.kws.includes(k)?S.kws.filter(x=>x!==k):[...S.kws,k];S.grp='';render()});
 /* Banners: offers on top of the home page, suggested keywords as one sliding strip. */
 (()=>{const st=document.createElement('style');st.textContent=`
@@ -15211,7 +15211,7 @@ function aiShopHit(v){const q=norm(v).replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\
  const fw=ks.filter(k=>nm(k).some(n=>{const w=n.split(' ')[0];return w.length>=5&&q===w}));return fw.length===1?fw[0]:null}
 const AREAIN={'Ταύρος':['in Tavros','στον Ταύρο'],'Νέα Ερυθραία':['in Nea Erythraia','στη Νέα Ερυθραία'],'Νέα Κηφισιά':['in Nea Kifisia','στη Νέα Κηφισιά'],'Κηφισιά':['in Kifisia','στην Κηφισιά'],'Εκάλη':['in Ekali','στην Εκάλη']};
 function aiExRender(){if(APP!=='customer')return;let ex=$('aiEx');const bx=$('aiBox');if(!bx)return;if(!ex){ex=document.createElement('div');ex.id='aiEx';ex.className='aiex';bx.after(ex)}
- const li=L(),A=(S.areas&&S.areas.length?S.areas:['Ταύρος']),a0=A[0],ain=(AREAIN[a0]||['in '+aName(a0),'στην '+a0])[li];
+ const li=L(),A=(S.areas&&S.areas.length?S.areas:['Ταύρος']),a0=A[A.length-1],ain=(AREAIN[a0]||['in '+aName(a0),'στην '+a0])[li];
  const loc=Object.keys(R).filter(k=>!R[k].nomenu&&dzServes(k,[a0]));const sh=loc.find(k=>/lemour/i.test(R[k].n[0]))||loc[0];
  const L1=[tt('Souvlaki ','Σουβλάκι ')+ain,tt('Pizza under €10','Πίτσα κάτω από 10€'),tt('Coffee ','Καφές ')+ain,tt('Burger with free delivery','Burger με δωρεάν μεταφορικά'),tt('Offers ','Προσφορές ')+ain,tt('Salad under €8','Σαλάτα κάτω από 8€'),tt('Sushi','Sushi'),tt('Crepes ','Κρέπες ')+ain];
  if(sh)L1.splice(2,0,R[sh].n[li]);
